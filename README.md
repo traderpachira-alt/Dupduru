@@ -26,4 +26,4 @@ Yıldızlar ve görülen harfler cihazda saklanır.
 - `js/assets.js`: Görsel yolları ve kelime listeleri.
 - `js/audio.js`: Konuşma ve efekt sesleri.
 - `js/main.js`: Ekranlar ve oyunlar.
-- `css/style.css`: Görünüm. Oyun 1920x1080 sahnede tasarlandı ve ekrana göre ölçeklenir.
+- `css/style.css`: Görünüm. Düzen ekranın şekline göre kurulur; telefon ve tablette, yatay ve dikeyde ekranı doldurur.
