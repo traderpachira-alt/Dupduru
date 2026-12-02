@@ -19,22 +19,21 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="stage">
-    <div id="screen"></div>
-    <div id="hud">
-      <button id="btn-home" class="hud-btn" aria-label="Ana sayfa"></button>
-      <div id="progress"></div>
-      <div id="hud-right">
-        <button id="btn-sound" class="hud-btn round" aria-label="Ses"></button>
-        <div id="stars"><img alt=""><span>0</span></div>
+  <div id="app">
+    <img id="bg" alt="">
+    <div id="safe">
+      <div id="hud">
+        <button id="btn-home" class="hud-btn" aria-label="Ana sayfa"></button>
+        <div id="progress"></div>
+        <div id="hud-title"></div>
+        <div id="hud-right">
+          <button id="btn-sound" class="hud-btn" aria-label="Ses"></button>
+          <div id="stars"><img alt=""><span>0</span></div>
+        </div>
       </div>
+      <div id="screen"></div>
     </div>
     <div id="overlay"></div>
-  </div>
-  <div id="rotate">
-    <img src="icons/icon-192.png" alt="">
-    <div class="phone">📱</div>
-    <p>Telefonu yan çevir</p>
   </div>
   <script src="js/assets.js"></script>
   <script src="js/audio.js"></script>
