@@ -4,6 +4,7 @@
 (function () {
   const A = window.ASSETS;
   const S = window.AUDIO;
+  const WR = window.WARDROBE;
 
   const $ = (q) => document.querySelector(q);
   const safe = $('#safe');
@@ -112,10 +113,35 @@
     setTimeout(() => {
       s.remove();
       stars++;
-      localStorage.setItem('dupduru.stars', stars);
-      starText.textContent = stars;
-      starBox.classList.remove('bump'); void starBox.offsetWidth; starBox.classList.add('bump');
+      bumpStars();
     }, 850);
+  }
+
+  function bumpStars() {
+    localStorage.setItem('dupduru.stars', stars);
+    starText.textContent = stars;
+    starBox.classList.remove('bump'); void starBox.offsetWidth; starBox.classList.add('bump');
+  }
+  // n yıldızı harca: yıldızlar sayaçtan hedefe uçar. Yetmezse false döner.
+  function spendStars(n, toEl) {
+    if (stars < n) return false;
+    stars -= n;
+    bumpStars();
+    const from = center(starBox.querySelector('img'));
+    const to = toEl ? center(toEl) : { x: innerWidth / 2, y: innerHeight / 2 };
+    const s0 = from.w;
+    for (let i = 0; i < Math.min(n, 8); i++) {
+      setTimeout(() => {
+        const s = img(A.reward('Gold Star'), 'fx float-star', document.body);
+        place(s, from.x - s0 / 2, from.y - s0 / 2, s0, s0);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          place(s, to.x - s0 / 2, to.y - s0 / 2, s0, s0);
+          s.style.opacity = '0';
+        }));
+        setTimeout(() => s.remove(), 850);
+      }, i * 90);
+    }
+    return true;
   }
 
   const homeBtn = $('#btn-home');
@@ -161,18 +187,11 @@
     return t;
   }
 
-  // kind: 'bunny' | 'cat'
-  function mascotImg(kind, parent, cls) {
-    const poses = kind === 'bunny'
-      ? { idle: 'idle', happy: 'Happy', think: 'Thinking', point: 'Pointing', party: 'Celebrate', count: 'Counting' }
-      : { idle: 'Idle', happy: 'Happy', think: 'Thinking', point: 'Pointing', party: 'Celebrate', count: 'Jamp', sad: 'Sad' };
-    const src = (p) => (kind === 'bunny' ? A.bunny(poses[p]) : A.cat(poses[p]));
-    const m = img(src('idle'), cls || 'mascot', parent);
-    return {
-      el: m,
-      pose(p) { m.src = src(p); },
-      hop() { m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); },
-    };
+  // kind: 'bunny' | 'cat' — takılı aksesuarıyla birlikte (js/wardrobe.js)
+  function mascotImg(kind, parent, cls, pose) {
+    const m = WR.create(kind, { cls, pose });
+    if (parent) parent.appendChild(m.el);
+    return m;
   }
 
   // Oyun ekranı iskeleti: yan sütunda maskot (ve varsa ses butonu), geri kalanı oyun alanı.
@@ -180,6 +199,7 @@
     background(bg);
     setTitle(title);
     const g = el('div', 'game', screen);
+    if (!kind) { g.classList.add('noside'); return { main: el('div', 'main', g) }; }
     const side = el('div', 'side', g);
     const main = el('div', 'main', g);
     const m = mascotImg(kind, null);
@@ -226,7 +246,7 @@
     const e = el('div', 'earned', box);
     el('span', '', e, { textContent: '+' + earned });
     img(A.reward('Gold Star'), '', e);
-    img(kind === 'bunny' ? A.bunny('Celebrate') : A.cat('Celebrate'), 'end-mascot', box);
+    mascotImg(kind, box, 'end-mascot', 'party');
     const act = el('div', 'actions', box);
     const mk = (name, fn) => { const b = el('button', '', act); img(A.button(name), '', b); tap(b, () => { S.sfx.pop(); fn(); }); };
     mk('Home', () => go(home));
@@ -239,8 +259,8 @@
   function start() {
     background(A.bg.meadow);
     const wrap = el('div', 'start', screen);
-    img(A.bunny('idle'), 'deco l', wrap);
-    img(A.cat('Idle'), 'deco r', wrap);
+    mascotImg('bunny', wrap, 'deco l');
+    mascotImg('cat', wrap, 'deco r');
     colorTitle(wrap);
     const play = el('button', 'round-btn play', wrap);
     img(A.button('Play'), '', play);
@@ -269,10 +289,11 @@
     const wrap = el('div', 'home', screen);
     const zones = el('div', 'zones', wrap);
 
-    function zone(titleText, mascotSrc) {
+    function zone(titleText, kind) {
       const z = el('div', 'zone', zones);
       const head = el('div', 'zone-head', z);
-      img(mascotSrc, '', head);
+      const m = mascotImg(kind, head, 'head', 'happy');
+      tap(m.el, () => { m.hop(); S.sfx.pop(); S.tr(pick(FRIEND_LINES)); });
       el('h2', '', head, { textContent: titleText });
       return el('div', 'zone-btns', z);
     }
@@ -284,7 +305,7 @@
       tap(b, () => { S.sfx.pop(); go(target); });
     }
 
-    const z1 = zone('Sayılar', A.bunny('Happy'));
+    const z1 = zone('Sayılar', 'bunny');
     gameBtn(z1, 'Kaç Tane?', (d) => {
       img(A.groups.fruits[9].img, '', d);
       img(A.number(3), '', d);
@@ -297,7 +318,7 @@
       img(A.groups.toys[2].img, '', front);
     }, memoryGame);
 
-    const z2 = zone('İngilizce ABC', A.cat('Happy'));
+    const z2 = zone('İngilizce ABC', 'cat');
     gameBtn(z2, 'Harfler', (d) => {
       d.classList.add('three');
       ['A', 'B', 'C'].forEach((L) => img(A.letter(L), '', d));
@@ -306,6 +327,23 @@
       img(A.letter('A'), '', d);
       img(A.abc.A[0].img, '', d);
     }, abcQuiz);
+
+    // Ödüller: sürpriz kutusu, albüm, dolap
+    const rw = el('div', 'rewards', wrap);
+    const rwBtn = (label, drawIcon, target, badge) => {
+      const b = el('button', 'reward-btn', rw);
+      const ic = el('div', 'icon', b);
+      drawIcon(ic);
+      el('div', 'label', b, { textContent: label });
+      if (badge) el('div', 'badge', b, { textContent: badge });
+      tap(b, () => { S.sfx.pop(); go(target); });
+      return b;
+    };
+    rwBtn('Sürpriz', (d) => img(A.gift, '', d), surprise, stars >= BOX_PRICE ? '!' : '');
+    rwBtn('Albüm', (d) => img(A.notebook, '', d), album, ownedStickers().length + '/' + A.allStickers.length);
+    rwBtn('Dolap', (d) => img(WR.byId.crown.src, '', d), closet);
+
+    later(dailyGift, 700);
   }
 
   // ---------------- Kaç Tane? ----------------
@@ -686,6 +724,297 @@
       later(instr, 500);
     }
     playRound();
+  }
+
+  // ================= Ödüller =================
+  const BOX_PRICE = 5;
+  const DAILY_STARS = 3;
+  const FRIEND_LINES = [
+    'Seninle oynamak çok eğlenceli!',
+    'Hadi bir oyun oynayalım!',
+    'Yıldız toplayıp sürpriz kutusunu açalım mı?',
+    'Bugün çok güzel görünüyorsun!',
+    'Sen benim en iyi arkadaşımsın!',
+  ];
+
+  // ---- Çıkartmalar ----
+  const STK_KEY = 'dupduru.stickers';
+  function ownedStickers() { return JSON.parse(localStorage.getItem(STK_KEY) || '[]'); }
+  function addSticker(id) {
+    const o = ownedStickers();
+    if (!o.includes(id)) { o.push(id); localStorage.setItem(STK_KEY, JSON.stringify(o)); }
+  }
+  const albumOf = (id) => A.albums.find((a) => a.items.some((i) => i.id === id));
+  const albumDone = (al, owned) => al.items.every((i) => owned.includes(i.id));
+
+  // ---- Günlük selam ----
+  function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dailyGift() {
+    if (localStorage.getItem('dupduru.lastDay') === today()) return;
+    localStorage.setItem('dupduru.lastDay', today());
+    const kind = pick(['bunny', 'cat']);
+    const accId = WR.equipped(kind);
+    overlay.classList.add('active');
+    const wrap = el('div', 'end-wrap', overlay);
+    const box = el('div', 'end-box daily', wrap);
+    el('h1', '', box, { textContent: 'Hoş geldin!' });
+    const m = mascotImg(kind, box, 'daily-mascot', 'happy');
+    const e = el('div', 'earned', box);
+    el('span', '', e, { textContent: '+' + DAILY_STARS });
+    const starImg = img(A.reward('Gold Star'), '', e);
+    const act = el('div', 'actions', box);
+    const ok = el('button', '', act);
+    img(A.button('Play'), '', ok);
+    later(() => m.hop(), 300);
+    const line = accId
+      ? `Merhaba! ${WR.byId[accId].tr.toLowerCase()} bana çok yakıştı, değil mi? Bugün sana ${NUM_TR[DAILY_STARS]} yıldız hediye!`
+      : `Merhaba! Seni özledim! Bugün sana ${NUM_TR[DAILY_STARS]} yıldız hediye!`;
+    later(() => S.tr(line), 300);
+    let taken = false;
+    tap(ok, () => {
+      if (taken) return;
+      taken = true;
+      S.sfx.good();
+      for (let i = 0; i < DAILY_STARS; i++) setTimeout(() => addStar(starImg), i * 200);
+      setTimeout(() => { overlay.innerHTML = ''; overlay.classList.remove('active'); }, DAILY_STARS * 200 + 900);
+    });
+  }
+
+  // ---- Sürpriz kutusu ----
+  function surprise() {
+    const { main, mascot } = gameFrame({ title: 'Sürpriz Kutusu', bg: A.bg.abcClouds, kind: 'bunny' });
+    const wrap = el('div', 'surprise', main);
+    const stage = el('div', 'gift-stage', wrap);
+    const shine = img(A.effect('Shine'), 'gift-shine', stage);
+    const gift = img(A.gift, 'gift', stage);
+    gift.style.pointerEvents = 'auto';
+    const prize = img('', 'gift-prize', stage);
+    const info = el('div', 'gift-info', wrap);
+    const btns = el('div', 'gift-btns', wrap);
+
+    let busy = false;
+    function showPrice() {
+      info.innerHTML = '';
+      const all = A.allStickers.filter((s) => !ownedStickers().includes(s.id));
+      if (!all.length) { info.textContent = 'Bütün çıkartmaları buldun!'; return; }
+      const price = el('button', 'price-btn', info);
+      el('span', '', price, { textContent: BOX_PRICE });
+      img(A.reward('Gold Star'), '', price);
+      if (stars < BOX_PRICE) price.classList.add('off');
+      tap(price, open);
+    }
+    function open() {
+      if (busy) return;
+      const left = A.allStickers.filter((s) => !ownedStickers().includes(s.id));
+      if (!left.length) { S.tr('Bütün çıkartmaları buldun! Harikasın!'); return; }
+      if (stars < BOX_PRICE) {
+        gift.classList.remove('nudge'); void gift.offsetWidth; gift.classList.add('nudge');
+        mascot.pose('think');
+        S.tr(`Kutuyu açmak için ${NUM_TR[BOX_PRICE]} yıldız lazım. Hadi biraz daha oynayıp yıldız toplayalım!`);
+        return;
+      }
+      busy = true;
+      btns.innerHTML = '';
+      spendStars(BOX_PRICE, gift);
+      const st = pick(left);
+      const al = albumOf(st.id);
+      addSticker(st.id);
+      info.innerHTML = '';
+      mascot.pose('point');
+      S.tr('Bakalım içinden ne çıkacak?');
+      later(() => { gift.classList.add('wiggle'); S.sfx.flip(); }, 700);
+      later(() => S.sfx.flip(), 1100);
+      later(() => S.sfx.flip(), 1500);
+      later(() => {
+        gift.classList.remove('wiggle');
+        gift.classList.add('opened');
+        shine.classList.add('on');
+        prize.src = st.img;
+        prize.classList.add('on');
+        S.sfx.win();
+        confetti();
+        mascot.pose('party'); mascot.hop();
+        info.innerHTML = `<div class="prize-name">${st.tr} <span>·</span> <i>${st.en}</i></div>`;
+        S.speak([[st.tr + '!', 'tr-TR'], [st.en + '!', 'en-US']]);
+        const done = albumDone(al, ownedStickers());
+        if (done) later(() => S.tr(`${al.tr} sayfası tamamlandı! Süpersin!`), 2600);
+        const again = el('button', 'round-btn', btns);
+        img(A.button('Replay'), '', again);
+        tap(again, () => { S.sfx.pop(); go(surprise); });
+        const toAlbum = el('button', 'album-btn', btns);
+        img(A.notebook, '', toAlbum);
+        tap(toAlbum, () => { S.sfx.pop(); go(album, { page: A.albums.indexOf(al), fresh: st.id }); });
+        busy = false;
+      }, 2000);
+    }
+    tap(gift, open);
+    showPrice();
+    later(() => {
+      if (stars >= BOX_PRICE) S.tr('Sürpriz kutusunu açmak için kutuya dokun!');
+      else S.tr(`Kutuyu açmak için ${NUM_TR[BOX_PRICE]} yıldız lazım.`);
+    }, 400);
+  }
+
+  // ---- Albüm ----
+  function album(opts) {
+    opts = opts || {};
+    let page = opts.page || 0;
+    const { main } = gameFrame({ title: 'Albüm', bg: A.bg.abcMeadow });
+    const wrap = el('div', 'album', main);
+    const tabs = el('div', 'album-tabs', wrap);
+    const book = el('div', 'panel album-page', wrap);
+    const grid = el('div', 'album-grid', book);
+    let cells = [];
+
+    function drawTabs() {
+      tabs.innerHTML = '';
+      const owned = ownedStickers();
+      A.albums.forEach((al, i) => {
+        const t = el('button', 'album-tab' + (i === page ? ' sel' : ''), tabs);
+        img(al.items[0].img, '', t);
+        const n = al.items.filter((x) => owned.includes(x.id)).length;
+        el('div', 'count', t, { textContent: n + '/' + al.items.length });
+        if (n === al.items.length) img(A.reward('Trophy'), 'done', t);
+        tap(t, () => { if (page !== i) { page = i; S.sfx.flip(); drawTabs(); drawPage(); relayout(); S.tr(al.tr); } });
+      });
+    }
+    function drawPage() {
+      grid.innerHTML = '';
+      const owned = ownedStickers();
+      cells = A.albums[page].items.map((st) => {
+        const has = owned.includes(st.id);
+        const c = el('button', 'sticker' + (has ? '' : ' locked') + (st.id === opts.fresh ? ' fresh' : ''), grid);
+        img(st.img, '', c);
+        if (!has) el('div', 'q', c, { textContent: '?' });
+        tap(c, () => {
+          if (has) {
+            c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+            S.sfx.pop();
+            S.speak([[st.tr, 'tr-TR'], [st.en, 'en-US']]);
+          } else {
+            S.tr('Bu çıkartmayı sürpriz kutusundan bulabilirsin!');
+          }
+        });
+        return c;
+      });
+    }
+    relayout = () => {
+      layoutGrid(grid, cells, 1, 1.8 * U, 30 * U);
+      cells.forEach((c) => { const q = c.querySelector('.q'); if (q) q.style.fontSize = (c.clientWidth * 0.4) + 'px'; });
+    };
+    drawTabs();
+    drawPage();
+    const owned = ownedStickers().length;
+    later(() => S.tr(owned ? `Albümünde ${owned} çıkartma var!` : 'Albümün boş. Sürpriz kutusunu açınca çıkartmalar burada görünecek!'), 400);
+  }
+
+  // ---- Dolap ----
+  function closet(opts) {
+    opts = opts || {};
+    let kind = opts.kind || 'bunny';
+    const { main } = gameFrame({ title: 'Dolap', bg: A.bg.room });
+    const wrap = el('div', 'closet', main);
+    const left = el('div', 'closet-left', wrap);
+    const who = el('div', 'closet-who', left);
+    const stage = el('div', 'closet-stage', left);
+    const buyBox = el('div', 'closet-buy', left);
+    const grid = el('div', 'closet-grid', wrap);
+    let preview = null;
+    let trying = null; // denenen (henüz alınmamış) aksesuar
+
+    ['bunny', 'cat'].forEach((k) => {
+      const b = el('button', 'who-btn' + (k === kind ? ' sel' : ''), who);
+      mascotImg(k, b, 'head', 'happy');
+      tap(b, () => { if (kind !== k) { S.sfx.pop(); go(closet, { kind: k }); } });
+    });
+
+    function drawPreview() {
+      stage.innerHTML = '';
+      preview = mascotImg(kind, stage, 'closet-mascot', 'happy');
+      preview.el.style.pointerEvents = 'auto';
+      if (trying) preview.setAcc(trying);
+      const poses = WR.poses(kind);
+      tap(preview.el, () => {
+        const next = poses[(poses.indexOf(preview.getPose()) + 1) % poses.length];
+        preview.pose(next); preview.hop(); S.sfx.pop();
+      });
+    }
+
+    const cards = [];
+    function drawGrid() {
+      grid.innerHTML = '';
+      cards.length = 0;
+      const eq = WR.equipped(kind);
+      [null, ...WR.ACCESSORIES].forEach((a) => {
+        const id = a ? a.id : null;
+        const c = el('button', 'card abs acc-card', grid);
+        if (a) img(a.src, '', c); else el('div', 'none-x', c, { textContent: '✖' });
+        const tag = el('div', 'acc-tag', c);
+        const owned = !a || WR.owns(id);
+        if ((trying || eq) === id) c.classList.add('sel');
+        if (owned) {
+          if (eq === id) tag.innerHTML = '<span class="on">✔</span>';
+        } else {
+          tag.innerHTML = `<span>${a.price}</span><img src="${A.reward('Gold Star')}" alt="">`;
+          c.classList.add('locked');
+        }
+        tap(c, () => pickAcc(a));
+        cards.push(c);
+      });
+      relayout && relayout();
+    }
+
+    function drawBuy() {
+      buyBox.innerHTML = '';
+      if (!trying) return;
+      const a = WR.byId[trying];
+      const b = el('button', 'price-btn', buyBox);
+      el('span', '', b, { textContent: a.price });
+      img(A.reward('Gold Star'), '', b);
+      el('span', 'buy-label', b, { textContent: 'Al' });
+      if (stars < a.price) b.classList.add('off');
+      tap(b, () => buy(a));
+    }
+
+    function pickAcc(a) {
+      S.sfx.pop();
+      if (!a || WR.owns(a.id)) {
+        trying = null;
+        WR.equip(kind, a ? a.id : null);
+        preview.setAcc(a ? a.id : null);
+        preview.pose(a ? 'party' : 'idle'); preview.hop();
+        if (a) S.tr(`${a.tr} çok yakıştı!`);
+      } else {
+        trying = a.id;
+        preview.setAcc(a.id);
+        preview.pose('happy'); preview.hop();
+        if (stars >= a.price) S.tr(`${a.tr}! Almak için yıldız butonuna dokun.`);
+        else S.tr(`${a.tr} için ${a.price - stars} yıldız daha lazım. Hadi oynayıp yıldız toplayalım!`);
+      }
+      drawGrid(); drawBuy();
+    }
+
+    function buy(a) {
+      if (!spendStars(a.price, preview.el)) {
+        preview.pose('think');
+        S.tr(`${a.price - stars} yıldız daha lazım. Hadi oynayıp yıldız toplayalım!`);
+        return;
+      }
+      WR.buy(a.id);
+      WR.equip(kind, a.id);
+      trying = null;
+      S.sfx.win();
+      confetti();
+      preview.setAcc(a.id);
+      preview.pose('party'); preview.hop();
+      S.tr(`Yaşasın! ${a.tr} artık senin! Bütün oyunlarda takacağım.`);
+      drawGrid(); drawBuy();
+    }
+
+    relayout = () => layoutGrid(grid, cards, 0.9, 2 * U, 30 * U);
+    drawPreview();
+    drawGrid();
+    later(() => S.tr('Dolaba hoş geldin! Bir aksesuar seç ve dene!'), 400);
   }
 
   // ---------------- Başlat ----------------

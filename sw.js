@@ -4,7 +4,7 @@
 // Görseller değişirse IMG_CACHE adını artır.
 const CODE_CACHE = 'dupduru-code-v1';
 const IMG_CACHE = 'dupduru-img-v1';
-const CODE = ['./', 'index.html', 'css/style.css', 'js/assets.js', 'js/audio.js', 'js/main.js', 'manifest.json'];
+const CODE = ['./', 'index.html', 'css/style.css', 'js/assets.js', 'js/audio.js', 'js/wardrobe.js', 'js/main.js', 'manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CODE_CACHE).then((c) => c.addAll(CODE)).then(() => self.skipWaiting()));

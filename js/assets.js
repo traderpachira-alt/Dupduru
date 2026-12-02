@@ -30,7 +30,7 @@
 
   // Sayma ve hafıza oyunları için nesneler (Türkçe isimleriyle).
   const cat = (folder, items) =>
-    items.map(([file, tr]) => ({ img: url(MATH + 'Objects/' + folder + '/PNG/' + file + '0.png'), tr }));
+    items.map(([file, tr]) => ({ img: url(MATH + 'Objects/' + folder + '/PNG/' + file + '0.png'), tr, en: file === 'rabot' ? 'robot' : file }));
 
   A.groups = {
     animals: cat('Animals', [
@@ -60,7 +60,18 @@
   A.allObjects = [].concat(...Object.values(A.groups));
 
   // İngilizce alfabe: her harf için paketteki iki resim.
-  const W = (file, word) => ({ img: url(ABC + 'Object/PNG/' + file + '.png'), word: word || file });
+  const ABC_TR = {
+    apple: 'elma', ant: 'karınca', ball: 'top', bear: 'ayı', cat: 'kedi', car: 'araba', dog: 'köpek', donut: 'donut',
+    egg: 'yumurta', elephant: 'fil', frog: 'kurbağa', flower: 'çiçek', gift: 'hediye', grape: 'üzüm', house: 'ev',
+    hat: 'şapka', 'ice cream': 'dondurma', igloo: 'iglo', juice: 'meyve suyu', jelly: 'jöle', kite: 'uçurtma',
+    key: 'anahtar', lion: 'aslan', leaf: 'yaprak', moon: 'ay', mango: 'mango', nest: 'kuş yuvası', notebook: 'defter',
+    orange: 'portakal', octopus: 'ahtapot', panda: 'panda', pencil: 'kurşun kalem', queen: 'kraliçe', quill: 'tüy kalem',
+    rainbow: 'gökkuşağı', rocket: 'roket', sun: 'güneş', star: 'yıldız', tree: 'ağaç', train: 'tren',
+    umbrella: 'şemsiye', unicorn: 'tek boynuzlu at', volcano: 'yanardağ', vase: 'vazo', watermelon: 'karpuz',
+    whale: 'balina', xylophone: 'ksilofon', 'x-ray': 'röntgen', 'yo-yo': 'yoyo', yacht: 'yat', zebra: 'zebra',
+    zipper: 'fermuar',
+  };
+  const W = (file, word) => ({ img: url(ABC + 'Object/PNG/' + file + '.png'), word: word || file, tr: ABC_TR[word || file] });
   A.abc = {
     A: [W('apple'), W('ant')], B: [W('ball'), W('bear')], C: [W('cat'), W('car')], D: [W('dog'), W('donut')],
     E: [W('egg'), W('elephant')], F: [W('frog'), W('flower')], G: [W('gift'), W('grape')], H: [W('house'), W('hat')],
@@ -71,6 +82,23 @@
     X: [W('xylophone'), W('x-ray', 'x-ray')], Y: [W('yo-yo', 'yo-yo'), W('yacht')], Z: [W('zebra'), W('zipper')],
   };
   A.letters = Object.keys(A.abc);
+
+  // Çıkartma albümü: kategoriler ve çıkartmalar (id = görsel yolu).
+  const abcItems = (from, to) => A.letters.slice(from, to).flatMap((L) => A.abc[L])
+    .map((o) => ({ id: o.img, img: o.img, tr: o.tr, en: o.word }));
+  const grp = (g) => A.groups[g].map((o) => ({ id: o.img, img: o.img, tr: o.tr, en: o.en }));
+  A.albums = [
+    { id: 'animals', tr: 'Hayvanlar', items: grp('animals') },
+    { id: 'fruits', tr: 'Meyveler', items: grp('fruits') },
+    { id: 'sweets', tr: 'Tatlılar', items: grp('sweets') },
+    { id: 'toys', tr: 'Oyuncaklar', items: grp('toys') },
+    { id: 'school', tr: 'Okul', items: grp('school') },
+    { id: 'abc1', tr: 'ABC 1', items: abcItems(0, 13) },
+    { id: 'abc2', tr: 'ABC 2', items: abcItems(13, 26) },
+  ];
+  A.allStickers = [].concat(...A.albums.map((a) => a.items));
+  A.gift = url(ABC + 'Object/PNG/gift.png');
+  A.notebook = url(ABC + 'Object/PNG/notebook.png');
 
   // Bütün görselleri önceden indirip çöz (oyun sırasında takılma olmasın).
   // onProgress(0..1) ilerlemeyi bildirir; dönen Promise her şey hazır olunca tamamlanır.
@@ -83,8 +111,9 @@
       ...[].concat(...Object.values(A.abc)).map((o) => o.img),
     ]);
     for (let n = 0; n <= 20; n++) set.add(A.number(n));
-    ['Celebrate', 'Counting', 'Happy', 'Pointing', 'Thinking', 'idle'].forEach((p) => set.add(A.bunny(p)));
-    ['Celebrate', 'Happy', 'Idle', 'Jamp', 'Pointing', 'Sad', 'Thinking'].forEach((p) => set.add(A.cat(p)));
+    const WR = window.WARDROBE;
+    ['bunny', 'cat'].forEach((k) => WR.poses(k).forEach((p) => set.add(WR.poseSrc(k, p))));
+    WR.ACCESSORIES.forEach((a) => set.add(a.src));
     ['Back', 'Home', 'Next', 'Play', 'Replay'].forEach((p) => set.add(A.button(p)));
     ['Gold Star', 'Trophy'].forEach((p) => set.add(A.reward(p)));
     ['Shine', 'Sparkles'].forEach((p) => set.add(A.effect(p)));

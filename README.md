@@ -12,7 +12,13 @@
 - **Harfler**: Serbest keşif. Harfe dokununca İngilizce okunuşu ve iki örnek kelime söylenir ("bee is for ball"). Her yeni harf bir yıldız kazandırır.
 - **Hangisi?**: Gösterilen harfle başlayan resmi bulma. 5 tur.
 
-Yıldızlar ve görülen harfler cihazda saklanır.
+**Ödüller** (oyunlarda kazanılan yıldızlarla)
+- **Sürpriz Kutusu** (5 yıldız): İçinden albüm için yeni bir çıkartma çıkar; aynı çıkartma tekrar gelmez. Adı Türkçe ve İngilizce söylenir.
+- **Albüm**: 7 sayfada 102 çıkartma (hayvanlar, meyveler, tatlılar, oyuncaklar, okul, ABC). Bulunmayanlar gölge olarak görünür, dokununca adı söylenir.
+- **Dolap**: 6 aksesuar (taç, fiyonk, kalp gözlük, parti şapkası, kasket, mor şapka). Önce bedava denenir, sonra yıldızla alınır. Takılan aksesuar bütün oyunlarda maskotun üstünde görünür.
+- **Günlük selam**: Her gün ilk açılışta maskot selam verir ve 3 yıldız hediye eder.
+
+Yıldızlar, çıkartmalar, aksesuarlar ve görülen harfler cihazda saklanır.
 
 ## Çalıştırma
 
@@ -25,5 +31,8 @@ Yıldızlar ve görülen harfler cihazda saklanır.
 - `sw.js`: Görselleri telefonda saklar; ikinci açılıştan itibaren oyun anında ve internetsiz açılır.
 - `js/assets.js`: Görsel yolları ve kelime listeleri.
 - `js/audio.js`: Konuşma ve efekt sesleri.
+- `js/wardrobe.js`: Maskotlar, aksesuarlar ve her poz için ölçülmüş kafa konumları.
+- `img/acc/`: Aksesuar çizimleri (SVG).
+- `img/mascots/`: Ortak tuvale hizalanmış maskot pozları (`tools/optimize.py` üretir).
 - `js/main.js`: Ekranlar ve oyunlar.
 - `css/style.css`: Görünüm. Düzen ekranın şekline göre kurulur; telefon ve tablette, yatay ve dikeyde ekranı doldurur.
