@@ -233,6 +233,20 @@ button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer
 .sparkle-img { position: absolute; pointer-events: none; animation: sparkle .9s ease-out forwards; }
 .float-star { position: absolute; width: 110px; z-index: 30; pointer-events: none; transition: all .8s cubic-bezier(.5,-0.3,.6,1); }
 
+/* ---------- Dikey ekran uyarısı (telefonlar) ---------- */
+#rotate {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: linear-gradient(#b9dcff, #e9f6ff);
+  flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  color: #6a4a96; font-size: 30px; font-weight: 700; text-align: center;
+}
+#rotate img { width: 140px; border-radius: 32px; box-shadow: 0 8px 20px rgba(60,40,90,.2); }
+#rotate .phone { font-size: 80px; animation: turn 2s ease-in-out infinite; }
+@media (orientation: portrait) and (max-width: 900px) {
+  #rotate { display: flex; }
+}
+@keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
 /* ---------- Animasyonlar ---------- */
 @keyframes bump { 0%,100% { transform: scale(1); } 40% { transform: scale(1.15); } }
 @keyframes boing { 0% { transform: scale(1); } 30% { transform: scale(1.25, .85); } 60% { transform: scale(.9, 1.1); } 100% { transform: scale(1); } }
