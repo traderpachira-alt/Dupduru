@@ -1,0 +1,247 @@
+/* Oyun 1920x1080'lik sabit bir sahnede tasarlandı; sahne ekrana sığacak şekilde ölçekleniyor. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #2d2350;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; }
+
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+  overflow: hidden;
+}
+#screen, #overlay { position: absolute; inset: 0; }
+#overlay { pointer-events: none; }
+#overlay.active { pointer-events: auto; }
+
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+#hud > *, #hud-right > * { pointer-events: auto; }
+.hud-btn { position: absolute; width: 120px; height: 120px; transition: transform .15s; }
+.hud-btn img { width: 100%; height: 100%; }
+.hud-btn:active { transform: scale(.9); }
+#btn-home { left: 36px; top: 30px; }
+#hud.home-hidden #btn-home { display: none; }
+#hud-right { position: absolute; right: 36px; top: 34px; display: flex; gap: 22px; align-items: center; }
+#hud-right .hud-btn { position: relative; width: 104px; height: 104px; }
+#btn-sound {
+  border-radius: 50%; background: #fff; box-shadow: 0 6px 0 #c9b8e6;
+  font-size: 54px; line-height: 104px; text-align: center;
+}
+#stars {
+  display: flex; align-items: center; gap: 12px;
+  background: #7b5ea7; color: #fff; border-radius: 60px;
+  padding: 8px 34px 8px 12px; font-size: 58px; font-weight: 700;
+  box-shadow: 0 6px 0 #5b437f, inset 0 0 0 5px #fff;
+}
+#stars img { width: 84px; height: 84px; }
+#stars.bump { animation: bump .5s; }
+#progress {
+  position: absolute; left: 180px; top: 52px; display: flex; gap: 10px;
+}
+#progress img { width: 70px; height: 70px; filter: grayscale(1) opacity(.45); transition: filter .4s, transform .4s; }
+#progress img.done { filter: none; transform: scale(1.12); }
+
+/* ---------- Ortak parçalar ---------- */
+.ribbon {
+  position: absolute; left: 50%; top: 40px; transform: translateX(-50%);
+  background: linear-gradient(#a27dd0, #8a64bd); color: #fff;
+  font-size: 66px; font-weight: 700; letter-spacing: 2px; white-space: nowrap;
+  padding: 10px 70px 14px; border-radius: 22px;
+  box-shadow: 0 8px 0 #6a4a96, inset 0 0 0 5px rgba(255,255,255,.35);
+  text-shadow: 0 4px 0 rgba(80,50,120,.45);
+}
+.ribbon::before, .ribbon::after {
+  content: ''; position: absolute; top: 26px; width: 70px; height: 80px; z-index: -1;
+  background: #7a55ab;
+}
+.ribbon::before { left: -46px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%); }
+.ribbon::after { right: -46px; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
+
+.mascot {
+  position: absolute; left: 40px; bottom: 30px; height: 470px;
+  transition: transform .3s; transform-origin: bottom center;
+  filter: drop-shadow(0 10px 8px rgba(0,0,0,.15));
+}
+.mascot.hop { animation: hop .6s; }
+
+.panel {
+  position: absolute; background: #fffaf2; border-radius: 48px;
+  box-shadow: 0 10px 0 rgba(0,0,0,.08), inset 0 0 0 8px #ffd9a8;
+}
+.panel.dashed::after {
+  content: ''; position: absolute; inset: 18px; border-radius: 34px;
+  border: 4px dashed #f6c08a; pointer-events: none;
+}
+
+.card {
+  position: absolute; background: #fff; border-radius: 34px;
+  box-shadow: 0 8px 0 #e2d6f3; display: flex; align-items: center; justify-content: center;
+  transition: transform .15s, box-shadow .2s, opacity .3s;
+}
+.card::after {
+  content: ''; position: absolute; inset: 12px; border-radius: 24px;
+  border: 4px dashed #cfe8d8; pointer-events: none;
+}
+.card:active { transform: scale(.94); }
+.card.right { box-shadow: 0 8px 0 #59c27a, 0 0 0 10px #8fe0a5; animation: bump .5s; }
+.card.wrong { animation: shake .45s; opacity: .45; }
+.card img { max-width: 78%; max-height: 78%; }
+
+.speak-btn {
+  position: absolute; width: 110px; height: 110px; border-radius: 50%;
+  background: #ffcf4a; box-shadow: 0 7px 0 #e0a516; font-size: 58px; line-height: 110px; text-align: center;
+}
+.speak-btn:active { transform: scale(.9); }
+.speak-btn.pulse { animation: pulse 1.4s infinite; }
+
+.round-btn { position: absolute; width: 150px; height: 150px; transition: transform .15s; }
+.round-btn img { width: 100%; height: 100%; }
+.round-btn:active { transform: scale(.9); }
+
+/* ---------- Başlangıç ---------- */
+.start-title, .home-title {
+  position: absolute; left: 0; right: 0; text-align: center;
+  font-weight: 700; letter-spacing: 6px;
+}
+.start-title { top: 190px; font-size: 230px; }
+.home-title { top: 30px; font-size: 140px; }
+.start-title span, .home-title span {
+  display: inline-block;
+  -webkit-text-stroke: 14px #fff; paint-order: stroke fill;
+  text-shadow: 0 12px 0 rgba(90,60,140,.25);
+  animation: wobble 3s ease-in-out infinite;
+}
+.start-play { left: 810px; top: 600px; width: 300px; height: 300px; animation: pulse 1.6s infinite; }
+
+/* ---------- Ana menü ---------- */
+.zone {
+  position: absolute; top: 250px; width: 860px; height: 760px;
+  background: rgba(255,255,255,.82); border-radius: 60px;
+  box-shadow: 0 12px 0 rgba(0,0,0,.08), inset 0 0 0 8px #fff;
+}
+.zone h2 {
+  margin: 0; position: absolute; left: 0; right: 0; top: 30px; text-align: center;
+  font-size: 76px; color: #6a4a96;
+}
+.zone .zone-mascot { position: absolute; bottom: 20px; height: 330px; }
+.game-btn {
+  position: absolute; width: 330px; height: 420px; top: 150px;
+  background: #fff; border-radius: 44px; box-shadow: 0 10px 0 #d8c8ef;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 26px; transition: transform .15s;
+}
+.game-btn:active { transform: scale(.95); }
+.game-btn .icon { position: absolute; top: 30px; left: 0; right: 0; height: 250px; }
+.game-btn .icon img { position: absolute; }
+.game-btn .label { font-size: 50px; font-weight: 700; color: #4d3a6e; line-height: 1.05; text-align: center; }
+
+/* ---------- Kaç tane? ---------- */
+.count-obj { position: absolute; width: 170px; height: 170px; transition: transform .2s; }
+.count-obj img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 4px rgba(0,0,0,.15)); }
+.count-obj.counted { animation: boing .45s; }
+.count-obj.counted img { filter: drop-shadow(0 0 14px #ffe17a) drop-shadow(0 6px 4px rgba(0,0,0,.15)); }
+.count-obj .badge {
+  position: absolute; right: -6px; top: -6px; width: 72px; height: 72px; border-radius: 50%;
+  background: #ff8fb1; color: #fff; font-size: 48px; font-weight: 700; line-height: 66px; text-align: center;
+  box-shadow: 0 5px 0 #d8608a, inset 0 0 0 4px #fff;
+  transform: scale(0); transition: transform .25s cubic-bezier(.3,1.8,.6,1);
+}
+.count-obj.counted .badge { transform: scale(1); }
+
+/* ---------- Hafıza ---------- */
+.mem-card { position: absolute; perspective: 1400px; }
+.mem-inner {
+  position: absolute; inset: 0; transition: transform .45s; transform-style: preserve-3d;
+}
+.mem-card.open .mem-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute; inset: 0; border-radius: 30px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.mem-back {
+  background-color: #f7b6cf;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.45) 0 14px, transparent 14px 40px),
+    repeating-linear-gradient(90deg, rgba(160,120,220,.35) 0 14px, transparent 14px 40px);
+  box-shadow: 0 8px 0 #d88aab, inset 0 0 0 7px #fff;
+}
+.mem-front { background: #fff; transform: rotateY(180deg); box-shadow: 0 8px 0 #c8e6f7, inset 0 0 0 7px #bfe3f7; }
+.mem-front img { max-width: 72%; max-height: 72%; }
+.mem-card.matched .mem-front { box-shadow: 0 8px 0 #59c27a, inset 0 0 0 7px #8fe0a5; animation: bump .5s; }
+
+/* ---------- ABC ---------- */
+.abc-tile {
+  position: absolute; width: 112px; height: 112px; background: #fff; border-radius: 24px;
+  box-shadow: 0 6px 0 #e2d6f3; display: flex; align-items: center; justify-content: center;
+  transition: transform .15s;
+}
+.abc-tile img { height: 78%; }
+.abc-tile:active { transform: scale(.9); }
+.abc-tile.sel { box-shadow: 0 6px 0 #8a64bd, 0 0 0 7px #b99be2; transform: scale(1.08); }
+.abc-tile .seen {
+  position: absolute; right: -10px; top: -12px; width: 44px; height: 44px;
+}
+.abc-big { position: absolute; transition: transform .2s; }
+.abc-big.pop { animation: boing .5s; }
+.abc-pic {
+  position: absolute; width: 300px; height: 340px; background: #fff; border-radius: 36px;
+  box-shadow: 0 8px 0 #e2d6f3; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 24px;
+}
+.abc-pic img { height: 210px; max-width: 250px; object-fit: contain; }
+.abc-pic .word { font-size: 52px; font-weight: 700; color: #4d3a6e; margin-top: 18px; }
+.abc-pic .word b { color: #ff6f9c; }
+.abc-pic.pop { animation: boing .5s; }
+
+.word-label {
+  position: absolute; left: 0; right: 0; bottom: 18px; text-align: center;
+  font-size: 46px; font-weight: 700; color: #4d3a6e; opacity: 0; transition: opacity .3s;
+}
+.card.show-word .word-label { opacity: 1; }
+.card.has-word img { margin-bottom: 44px; }
+
+/* ---------- Bitiş ekranı ---------- */
+.end-wrap {
+  position: absolute; inset: 0; background: rgba(45,35,80,.55);
+  display: flex; align-items: center; justify-content: center; animation: fade .3s;
+}
+.end-box {
+  position: relative; width: 1000px; height: 760px; background: #fffaf2; border-radius: 70px;
+  box-shadow: 0 16px 0 rgba(0,0,0,.15), inset 0 0 0 10px #ffd9a8; text-align: center;
+  animation: popin .5s cubic-bezier(.3,1.6,.6,1);
+}
+.end-box h1 { margin: 40px 0 0; font-size: 120px; color: #8a64bd; }
+.end-box .trophy { position: absolute; left: 380px; top: 200px; width: 240px; animation: wobble 2s infinite; }
+.end-box .shine { position: absolute; left: 250px; top: 80px; width: 500px; opacity: .8; animation: spin 8s linear infinite; }
+.end-box .earned { position: absolute; left: 0; right: 0; top: 470px; font-size: 64px; font-weight: 700; color: #4d3a6e; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.end-box .earned img { width: 80px; }
+.end-box .actions { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; gap: 60px; }
+.end-box .actions button { width: 160px; height: 160px; transition: transform .15s; }
+.end-box .actions button:active { transform: scale(.9); }
+.end-box .actions img { width: 100%; }
+.end-mascot { position: absolute; right: -170px; bottom: -40px; height: 420px; }
+
+.confetti { position: absolute; top: -60px; width: 22px; height: 34px; border-radius: 6px; animation: fall linear forwards; }
+.sparkle-img { position: absolute; pointer-events: none; animation: sparkle .9s ease-out forwards; }
+.float-star { position: absolute; width: 110px; z-index: 30; pointer-events: none; transition: all .8s cubic-bezier(.5,-0.3,.6,1); }
+
+/* ---------- Animasyonlar ---------- */
+@keyframes bump { 0%,100% { transform: scale(1); } 40% { transform: scale(1.15); } }
+@keyframes boing { 0% { transform: scale(1); } 30% { transform: scale(1.25, .85); } 60% { transform: scale(.9, 1.1); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-22px); } 40%,80% { transform: translateX(22px); } }
+@keyframes hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-60px); } }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes wobble { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-8px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes popin { from { transform: scale(.3); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fall { to { transform: translateY(1250px) rotate(720deg); } }
+@keyframes sparkle { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
