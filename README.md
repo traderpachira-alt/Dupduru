@@ -20,7 +20,9 @@ Yıldızlar ve görülen harfler cihazda saklanır.
 
 ## Klasörler
 
-- `assets/`: Asset paketleri (craftpix), olduğu gibi.
+- `assets/`: Asset paketleri (craftpix, CC0), olduğu gibi.
+- `img/`: Oyunun kullandığı küçültülmüş WebP kopyalar. `assets/` değişirse `python3 tools/optimize.py` ile yeniden üretilir.
+- `sw.js`: Görselleri telefonda saklar; ikinci açılıştan itibaren oyun anında ve internetsiz açılır.
 - `js/assets.js`: Görsel yolları ve kelime listeleri.
 - `js/audio.js`: Konuşma ve efekt sesleri.
 - `js/main.js`: Ekranlar ve oyunlar.

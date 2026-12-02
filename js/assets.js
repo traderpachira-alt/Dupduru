@@ -3,7 +3,9 @@
 (function () {
   const MATH = 'assets/math-numbers-kit/';
   const ABC = 'assets/alphabet-kit/';
-  const url = (p) => encodeURI(p);
+  // Oyun, assets/ içindeki PNG'lerin küçültülmüş WebP kopyalarını (img/) kullanır.
+  // Kopyalar tools/optimize.py ile üretilir.
+  const url = (p) => 'img/' + p.replace(/^assets\//, '').toLowerCase().replace(/ /g, '-').replace(/\.png$/, '.webp');
 
   const A = {
     url,
@@ -70,16 +72,33 @@
   };
   A.letters = Object.keys(A.abc);
 
-  // Bütün görselleri önceden yükle (oyun sırasında takılma olmasın).
-  A.preload = function () {
-    const list = [
+  // Bütün görselleri önceden indirip çöz (oyun sırasında takılma olmasın).
+  // onProgress(0..1) ilerlemeyi bildirir; dönen Promise her şey hazır olunca tamamlanır.
+  A.keep = [];
+  A.preload = function (onProgress) {
+    const set = new Set([
       ...Object.values(A.bg),
       ...A.allObjects.map((o) => o.img),
       ...A.letters.map(A.letter),
       ...[].concat(...Object.values(A.abc)).map((o) => o.img),
-    ];
-    for (let n = 0; n <= 20; n++) list.push(A.number(n));
-    list.forEach((src) => { const i = new Image(); i.src = src; });
+    ]);
+    for (let n = 0; n <= 20; n++) set.add(A.number(n));
+    ['Celebrate', 'Counting', 'Happy', 'Pointing', 'Thinking', 'idle'].forEach((p) => set.add(A.bunny(p)));
+    ['Celebrate', 'Happy', 'Idle', 'Jamp', 'Pointing', 'Sad', 'Thinking'].forEach((p) => set.add(A.cat(p)));
+    ['Back', 'Home', 'Next', 'Play', 'Replay'].forEach((p) => set.add(A.button(p)));
+    ['Gold Star', 'Trophy'].forEach((p) => set.add(A.reward(p)));
+    ['Shine', 'Sparkles'].forEach((p) => set.add(A.effect(p)));
+    const list = [...set];
+    let done = 0;
+    A.list = list;
+    return Promise.all(list.map((src) => new Promise((resolve) => {
+      const i = new Image();
+      A.keep.push(i); // referansı tut ki tarayıcı çözülmüş görseli atmasın
+      const finish = () => { done++; if (onProgress) onProgress(done / list.length); resolve(); };
+      i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(finish);
+      i.onerror = finish;
+      i.src = src;
+    })));
   };
 
   window.ASSETS = A;

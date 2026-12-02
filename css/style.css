@@ -131,6 +131,12 @@ body.port .side .speak-btn { margin-bottom: calc(4 * var(--u)); order: 2; }
 .start .title { font-size: calc(22 * var(--u)); }
 body.port .start .title { font-size: calc(19 * var(--u)); }
 .start .play { width: calc(28 * var(--u)); height: calc(28 * var(--u)); animation: pulse 1.6s infinite; }
+.loader {
+  width: calc(60 * var(--u)); height: calc(5 * var(--u)); border-radius: calc(3 * var(--u));
+  background: rgba(255,255,255,.85); box-shadow: 0 calc(.6 * var(--u)) 0 #c9b8e6; overflow: hidden;
+  padding: calc(.8 * var(--u));
+}
+.loader .fill { height: 100%; width: 0; border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #ff8fb1, #ffcf4a, #7fd3a0); transition: width .2s; }
 .start .deco { position: absolute; bottom: calc(2 * var(--u)); height: calc(42 * var(--u)); }
 body.port .start .deco { height: calc(36 * var(--u)); }
 .start .deco.l { left: calc(5 * var(--u)); }

@@ -244,6 +244,14 @@
     colorTitle(wrap);
     const play = el('button', 'round-btn play', wrap);
     img(A.button('Play'), '', play);
+    // Görseller yüklenene kadar Oyna butonu yerine ilerleme çubuğu
+    if (!ready) {
+      play.style.display = 'none';
+      const bar = el('div', 'loader', wrap);
+      const fill = el('div', 'fill', bar);
+      onLoadProgress = (f) => { fill.style.width = Math.round(f * 100) + '%'; };
+      onLoadDone = () => { bar.remove(); play.style.display = ''; };
+    }
     tap(play, () => {
       S.unlock();
       S.sfx.pop();
@@ -681,6 +689,21 @@
   }
 
   // ---------------- Başlat ----------------
-  A.preload();
+  let ready = false;
+  let onLoadProgress = null;
+  let onLoadDone = null;
   go(start);
+  A.preload((f) => onLoadProgress && onLoadProgress(f)).then(() => {
+    ready = true;
+    if (onLoadDone) onLoadDone();
+    // İlk açılışta indirilen görselleri de kalıcı önbelleğe koy (sw.js ile aynı isim).
+    if (window.caches && location.protocol.startsWith('http')) {
+      caches.open('dupduru-img-v1').then((c) => c.addAll(A.list)).catch(() => {});
+    }
+  });
+
+  // Görselleri ve kodu telefonda sakla: sonraki açılışlar anında ve internetsiz çalışır.
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
