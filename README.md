@@ -28,7 +28,9 @@ Yıldızlar, çıkartmalar, aksesuarlar ve görülen harfler cihazda saklanır.
 
 - `assets/`: Asset paketleri (craftpix, CC0), olduğu gibi.
 - `img/`: Oyunun kullandığı küçültülmüş WebP kopyalar. `assets/` değişirse `python3 tools/optimize.py` ile yeniden üretilir.
-- `sw.js`: Görselleri telefonda saklar; ikinci açılıştan itibaren oyun anında ve internetsiz açılır.
+- `sw.js`: Görselleri telefonda saklar; ikinci açılıştan itibaren oyun anında ve internetsiz açılır. İnternet yavaşsa 1,5 saniye sonra telefondaki kopyayı açar.
+- `fonts/`: Fredoka yazı tipi (SIL OFL), Google'a bağlanmadan yüklensin diye sitede.
+- `icons/splash/`: iPhone/iPad açılış görselleri; ana ekrandan açarken siyah ekran yerine görünür. `python3 tools/splash.py` ile üretilir.
 - `js/assets.js`: Görsel yolları ve kelime listeleri.
 - `js/audio.js`: Konuşma ve efekt sesleri.
 - `js/wardrobe.js`: Maskotlar, aksesuarlar ve her poz için ölçülmüş kafa konumları.

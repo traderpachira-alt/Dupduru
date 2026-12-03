@@ -264,14 +264,6 @@
     colorTitle(wrap);
     const play = el('button', 'round-btn play', wrap);
     img(A.button('Play'), '', play);
-    // Görseller yüklenene kadar Oyna butonu yerine ilerleme çubuğu
-    if (!ready) {
-      play.style.display = 'none';
-      const bar = el('div', 'loader', wrap);
-      const fill = el('div', 'fill', bar);
-      onLoadProgress = (f) => { fill.style.width = Math.round(f * 100) + '%'; };
-      onLoadDone = () => { bar.remove(); play.style.display = ''; };
-    }
     tap(play, () => {
       S.unlock();
       S.sfx.pop();
@@ -1018,13 +1010,15 @@
   }
 
   // ---------------- Başlat ----------------
-  let ready = false;
-  let onLoadProgress = null;
-  let onLoadDone = null;
+  // Açılış ekranı (index.html'deki #boot): kodlar geldi = %10, kalanı görseller.
+  const boot = document.getElementById('boot');
+  const bootFill = document.getElementById('boot-fill');
+  const setBoot = (f) => { if (bootFill) bootFill.style.width = Math.round(10 + f * 90) + '%'; };
+  setBoot(0);
   go(start);
-  A.preload((f) => onLoadProgress && onLoadProgress(f)).then(() => {
-    ready = true;
-    if (onLoadDone) onLoadDone();
+  A.preload(setBoot).then(() => {
+    setBoot(1);
+    if (boot) { setTimeout(() => boot.classList.add('done'), 250); setTimeout(() => boot.remove(), 800); }
     // İlk açılışta indirilen görselleri de kalıcı önbelleğe koy (sw.js ile aynı isim).
     if (window.caches && location.protocol.startsWith('http')) {
       caches.open('dupduru-img-v1').then((c) => c.addAll(A.list)).catch(() => {});
