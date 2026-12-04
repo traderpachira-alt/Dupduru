@@ -44,6 +44,9 @@
   let timers = [];
   function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
 
+  // Her güncellemede artır; açılış ekranının altında görünür, sw.js'deki CODE_CACHE ile aynı tut.
+  const VERSION = 3;
+
   // ---------------- Ölçü birimi ----------------
   // u: kısa kenar en az 100u, uzun kenar en az 150u olacak şekilde seçilir.
   let U = 8;
@@ -263,6 +266,7 @@
     mascotImg('cat', wrap, 'deco r');
     colorTitle(wrap);
     const play = el('button', 'round-btn play', wrap);
+    el('div', 'version', wrap, { textContent: 'sürüm ' + VERSION });
     img(A.button('Play'), '', play);
     tap(play, () => {
       S.unlock();

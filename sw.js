@@ -3,14 +3,14 @@
 // - Kod (html/js/css): internetten taze hali istenir; 1.5 sn içinde gelmezse
 //   telefondaki kopya açılır (yavaş internette beyaz ekranda beklemesin).
 // Görseller değişirse IMG_CACHE adını artır.
-const CODE_CACHE = 'dupduru-code-v2';
+const CODE_CACHE = 'dupduru-code-v3';
 const IMG_CACHE = 'dupduru-img-v1';
 const CODE = ['./', 'index.html', 'css/style.css', 'js/assets.js', 'js/audio.js', 'js/wardrobe.js', 'js/main.js', 'manifest.json',
   'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2', 'icons/icon-192.png'];
 const WAIT = 1500;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CODE_CACHE).then((c) => c.addAll(CODE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CODE_CACHE).then((c) => c.addAll(CODE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -29,7 +29,8 @@ function cacheFirst(req, name) {
 }
 
 function networkWithTimeout(req) {
-  const net = fetch(req).then((res) => {
+  // no-cache: tarayıcının 10 dakikalık önbelleğini atla, sunucuya "değişti mi?" diye sor.
+  const net = fetch(req.url, { cache: 'no-cache' }).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CODE_CACHE).then((c) => c.put(req, copy)); }
     return res;
   });
