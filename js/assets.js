@@ -58,6 +58,13 @@
     ]),
   };
   A.allObjects = [].concat(...Object.values(A.groups));
+  // İngilizce çoğul: "three cherries", "two sheep"
+  A.plural = (w) => {
+    if (/(sheep|scissors)$/.test(w)) return w;
+    if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ies';
+    if (/(ch|sh|s|x)$/.test(w)) return w + 'es';
+    return w + 's';
+  };
 
   // İngilizce alfabe: her harf için paketteki iki resim.
   const ABC_TR = {

@@ -5,17 +5,17 @@
 ## Oyunlar
 
 **Sayılar** (tavşan maskot, Türkçe)
-- **Kaç Tane?**: Nesnelere dokunarak sayma, sonra doğru sayıyı seçme. 5 tur, 1'den 10'a kadar giderek zorlaşır. Yanlış cevapta tavşan çocukla birlikte sayar.
-- **Hafıza Kartları**: Kartlar önce kısa süre gösterilir, sonra eşleri bulunur. 3 seviye: 6, 8 ve 12 kart.
+- **Kaç Tane?**: Nesnelere dokunarak sayma, sonra doğru sayıyı seçme. 5 tur, 1'den 10'a kadar giderek zorlaşır. Yanlış cevapta tavşan çocukla birlikte sayar. Sayılmış bir resme tekrar dokununca İngilizce adı söylenir; doğru cevapta İngilizcesi de söylenir ("three monkeys!").
+- **Hafıza Kartları**: Kartlar önce kısa süre gösterilir, sonra eşleri bulunur. 3 seviye: 6, 8 ve 12 kart. Açılan her kartın İngilizce adı okunur, eşleşince Türkçe ve İngilizce söylenir.
 
 **İngilizce ABC** (kedi maskot; yönergeler Türkçe, kelimeler İngilizce)
 - **Harfler**: Serbest keşif. Harfe dokununca İngilizce okunuşu ve iki örnek kelime söylenir ("bee is for ball"). Her yeni harf bir yıldız kazandırır.
 - **Hangisi?**: Gösterilen harfle başlayan resmi bulma. 5 tur.
 
 **Ödüller** (oyunlarda kazanılan yıldızlarla)
-- **Sürpriz Kutusu** (5 yıldız): İçinden albüm için yeni bir çıkartma çıkar; aynı çıkartma tekrar gelmez. Adı Türkçe ve İngilizce söylenir.
+- **Sürpriz Kutusu** (5 yıldız): İçinden albüm için yeni bir çıkartma çıkar; aynı çıkartma tekrar gelmez. Adı Türkçe ve İngilizce söylenir; çıkan çıkartmaya dokununca İngilizce adı tekrar okunur.
 - **Albüm**: 7 sayfada 102 çıkartma (hayvanlar, meyveler, tatlılar, oyuncaklar, okul, ABC). Bulunmayanlar gölge olarak görünür, dokununca adı söylenir.
-- **Dolap**: 6 aksesuar (taç, fiyonk, kalp gözlük, parti şapkası, kasket, mor şapka). Önce bedava denenir, sonra yıldızla alınır. Takılan aksesuar bütün oyunlarda maskotun üstünde görünür.
+- **Dolap**: 6 aksesuar (taç, fiyonk, kalp gözlük, parti şapkası, kasket, mor şapka). Önce bedava denenir, sonra yıldızla alınır. Seçilen aksesuarın İngilizce adı söylenir. Takılan aksesuar bütün oyunlarda maskotun üstünde görünür.
 - **Günlük selam**: Her gün ilk açılışta maskot selam verir ve 3 yıldız hediye eder.
 
 Yıldızlar, çıkartmalar, aksesuarlar ve görülen harfler cihazda saklanır.

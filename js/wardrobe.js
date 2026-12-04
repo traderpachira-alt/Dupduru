@@ -28,17 +28,17 @@
   // Yerleşim: gözlerin ortasından, başın eksenine göre (dx sağa, dy aşağı) ve
   // genişlik (w) — hepsi göz arası mesafe cinsinden. Maskota göre ayrı ayar.
   const ACCESSORIES = [
-    { id: 'crown', tr: 'Taç', price: 10, src: 'img/acc/crown.svg', ratio: 140 / 200,
+    { id: 'crown', en: 'crown', tr: 'Taç', price: 10, src: 'img/acc/crown.svg', ratio: 140 / 200,
       bunny: { dx: 0, dy: -1.5, w: 1.15 }, cat: { dx: 0, dy: -1.4, w: 1.15 } },
-    { id: 'bow', tr: 'Fiyonk', price: 10, src: 'img/acc/bow.svg', ratio: 124 / 200,
+    { id: 'bow', en: 'bow', tr: 'Fiyonk', price: 10, src: 'img/acc/bow.svg', ratio: 124 / 200,
       bunny: { dx: 0.62, dy: -1.3, w: 0.85 }, cat: { dx: 0.95, dy: -1.25, w: 0.8 } },
-    { id: 'glasses', tr: 'Kalp Gözlük', price: 15, src: 'img/acc/heart-glasses.svg', ratio: 100 / 240,
+    { id: 'glasses', en: 'heart glasses', tr: 'Kalp Gözlük', price: 15, src: 'img/acc/heart-glasses.svg', ratio: 100 / 240,
       bunny: { dx: 0, dy: 0.02, w: 2.0 }, cat: { dx: 0, dy: 0.04, w: 1.95 } },
-    { id: 'party', tr: 'Parti Şapkası', price: 15, src: 'img/acc/party-hat.svg', ratio: 190 / 140,
+    { id: 'party', en: 'party hat', tr: 'Parti Şapkası', price: 15, src: 'img/acc/party-hat.svg', ratio: 190 / 140,
       bunny: { dx: 0, dy: -1.72, w: 0.8 }, cat: { dx: 0, dy: -1.5, w: 0.8 } },
-    { id: 'cap', tr: 'Kasket', price: 20, src: 'img/acc/cap.svg', ratio: 150 / 220,
+    { id: 'cap', en: 'cap', tr: 'Kasket', price: 20, src: 'img/acc/cap.svg', ratio: 150 / 220,
       bunny: { dx: 0, dy: -1.25, w: 2.45 }, cat: { dx: 0, dy: -1.08, w: 2.6 } },
-    { id: 'hat', tr: 'Mor Şapka', price: 25, src: 'img/alphabet-kit/object/png/hat.webp', ratio: 512 / 777,
+    { id: 'hat', en: 'purple hat', tr: 'Mor Şapka', price: 25, src: 'img/alphabet-kit/object/png/hat.webp', ratio: 512 / 777,
       bunny: { dx: 0, dy: -1.28, w: 2.35 }, cat: { dx: 0, dy: -1.12, w: 2.7 } },
   ];
   const byId = {};

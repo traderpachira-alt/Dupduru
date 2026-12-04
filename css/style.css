@@ -429,3 +429,8 @@ body.port .end-mascot { height: calc(26 * var(--u)); right: calc(-3 * var(--u));
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
 @keyframes sparkle { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+/* Resme dokununca İngilizce adı söylenirken küçük zıplama */
+.count-obj.say { animation: say .45s; }
+.gift-prize.on.say { animation: say .5s; }
+@keyframes say { 0% { scale: 1; } 30% { scale: 1.2 .88; } 60% { scale: .92 1.08; } 100% { scale: 1; } }

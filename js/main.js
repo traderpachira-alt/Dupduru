@@ -339,6 +339,7 @@
   }
 
   // ---------------- Kaç Tane? ----------------
+  const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const NUM_TR = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
 
   function countGame() {
@@ -388,7 +389,11 @@
         S.tr(NUM_TR[counted]);
         bunny.pose('count');
       }
-      objs.forEach((o) => tap(o.el, () => { if (!busy) countOne(o); }));
+      objs.forEach((o) => tap(o.el, () => {
+        if (busy) return;
+        if (o.counted) { o.el.classList.remove('say'); void o.el.offsetWidth; o.el.classList.add('say'); S.en(item.en); }
+        else countOne(o);
+      }));
 
       // Yanlış cevaptan sonra tavşan birlikte sayar
       function countTogether() {
@@ -421,7 +426,7 @@
             sparkleAt(c);
             addStar(c);
             earned++;
-            S.tr(`Evet! ${NUM_TR[n]} tane ${item.tr}. Aferin!`);
+            S.speak([[`Evet! ${NUM_TR[n]} tane ${item.tr}.`, 'tr-TR'], [`${NUM_EN[n]} ${n === 1 ? item.en : A.plural(item.en)}!`, 'en-US'], ['Aferin!', 'tr-TR']]);
             later(() => {
               round++;
               setProgress(TOTAL, round);
@@ -504,6 +509,7 @@
       if (lock || card.done || open.includes(card)) return;
       card.el.classList.add('open');
       S.sfx.flip();
+      S.en(card.item.en);
       open.push(card);
       if (open.length < 2) return;
       lock = true;
@@ -513,7 +519,7 @@
           a.done = b.done = true;
           a.el.classList.add('matched'); b.el.classList.add('matched');
           S.sfx.good();
-          S.tr(a.item.tr);
+          S.speak([[a.item.tr + '!', 'tr-TR'], [a.item.en + '!', 'en-US']]);
           sparkleAt(b.el);
           addStar(b.el);
           bunny.pose('happy'); bunny.hop();
@@ -781,6 +787,7 @@
     const gift = img(A.gift, 'gift', stage);
     gift.style.pointerEvents = 'auto';
     const prize = img('', 'gift-prize', stage);
+    prize.style.pointerEvents = 'auto';
     const info = el('div', 'gift-info', wrap);
     const btns = el('div', 'gift-btns', wrap);
 
@@ -828,6 +835,7 @@
         mascot.pose('party'); mascot.hop();
         info.innerHTML = `<div class="prize-name">${st.tr} <span>·</span> <i>${st.en}</i></div>`;
         S.speak([[st.tr + '!', 'tr-TR'], [st.en + '!', 'en-US']]);
+        tap(prize, () => { prize.classList.remove('say'); void prize.offsetWidth; prize.classList.add('say'); S.en(st.en); });
         const done = albumDone(al, ownedStickers());
         if (done) later(() => S.tr(`${al.tr} sayfası tamamlandı! Süpersin!`), 2600);
         const again = el('button', 'round-btn', btns);
@@ -975,13 +983,14 @@
         WR.equip(kind, a ? a.id : null);
         preview.setAcc(a ? a.id : null);
         preview.pose(a ? 'party' : 'idle'); preview.hop();
-        if (a) S.tr(`${a.tr} çok yakıştı!`);
+        if (a) S.speak([[a.en + '!', 'en-US'], [`${a.tr} çok yakıştı!`, 'tr-TR']]);
       } else {
         trying = a.id;
         preview.setAcc(a.id);
         preview.pose('happy'); preview.hop();
-        if (stars >= a.price) S.tr(`${a.tr}! Almak için yıldız butonuna dokun.`);
-        else S.tr(`${a.tr} için ${a.price - stars} yıldız daha lazım. Hadi oynayıp yıldız toplayalım!`);
+        const enName = [a.en + '!', 'en-US'];
+        if (stars >= a.price) S.speak([enName, [`${a.tr}! Almak için yıldız butonuna dokun.`, 'tr-TR']]);
+        else S.speak([enName, [`${a.tr} için ${a.price - stars} yıldız daha lazım. Hadi oynayıp yıldız toplayalım!`, 'tr-TR']]);
       }
       drawGrid(); drawBuy();
     }
