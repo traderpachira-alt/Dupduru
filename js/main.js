@@ -45,7 +45,7 @@
   function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
 
   // Her güncellemede artır; açılış ekranının altında görünür, sw.js'deki CODE_CACHE ile aynı tut.
-  const VERSION = 8;
+  const VERSION = 9;
 
   // ---------------- Ölçü birimi ----------------
   // u: kısa kenar en az 100u, uzun kenar en az 150u olacak şekilde seçilir.
@@ -365,13 +365,15 @@
   }
 
   // ---------------- Kaç Tane? ----------------
-  const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-  const NUM_TR = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
+  const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const NUM_TR = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on',
+    'on bir', 'on iki', 'on üç', 'on dört', 'on beş', 'on altı', 'on yedi', 'on sekiz', 'on dokuz', 'yirmi'];
 
   function countGame() {
     const TOTAL = 5;
     const bgs = [A.bg.meadow, A.bg.night, A.bg.beach, A.bg.room, A.bg.meadow];
-    const ranges = [[1, 4], [2, 5], [3, 6], [4, 8], [5, 10]];
+    const ranges = [[2, 5], [4, 8], [7, 12], [10, 16], [13, 20]];
     let round = 0;
     let earned = 0;
     setProgress(TOTAL, 0);
@@ -427,15 +429,16 @@
         objs.forEach((o) => { o.counted = false; o.el.classList.remove('counted'); });
         counted = 0;
         bunny.pose('point');
-        objs.forEach((o, i) => later(() => countOne(o), 700 + i * 850));
-        later(() => { busy = false; bunny.pose('idle'); }, 700 + objs.length * 850 + 300);
+        const gap = objs.length > 10 ? 650 : 850;
+        objs.forEach((o, i) => later(() => countOne(o), 700 + i * gap));
+        later(() => { busy = false; bunny.pose('idle'); }, 700 + objs.length * gap + 300);
       }
 
       // Cevap seçenekleri
       const opts = new Set([n]);
       while (opts.size < 3) {
         const d = n + (rand(2) ? 1 : -1) * (1 + rand(2));
-        if (d >= 1 && d <= 10) opts.add(d);
+        if (d >= 1 && d <= 20) opts.add(d);
       }
       const choices = [...opts].sort((a, b) => a - b);
       let solved = false;
@@ -483,7 +486,7 @@
         wrap.classList.toggle('col', !row);
         const s = row ? Math.min(26 * U, (H - 2 * gap) / 3, W * 0.22) : Math.min(24 * U, (W - 2 * gap) / 3.2, H * 0.3);
         cards.forEach((c) => size(c, s * 0.92, s));
-        layoutGrid(trayIn, objs.map((o) => o.el), 1, 3 * U, 42 * U);
+        layoutGrid(trayIn, objs.map((o) => o.el), 1, (objs.length > 12 ? 1.8 : 3) * U, 42 * U);
         objs.forEach((o) => { o.badge.style.fontSize = (o.el.clientWidth * 0.26) + 'px'; });
       };
       later(instr, 500);
@@ -1034,81 +1037,235 @@
 
   // ---------------- Sayılar (1-10) ----------------
   // Sayıya dokun: büyük sayı ve o kadar nesne gelir, tavşan Türkçe sayar.
-  function numbersExplore() {
-    const { main, mascot: bunny } = gameFrame({ title: 'Sayılar', bg: A.bg.beach, kind: 'bunny',
-      onSpeak: () => S.tr('Bir sayıya dokun, birlikte sayalım!') });
-    const seen = new Set(JSON.parse(localStorage.getItem('dupduru.numSeen') || '[]'));
-    const wrap = el('div', 'numx', main);
-    const top = el('div', 'numx-top', wrap);
-    const bigBox = el('div', 'numx-big', top);
-    const big = el('button', 'card abs', bigBox);
-    const bigImg = img(A.number(1), '', big);
-    const tray = el('div', 'panel dashed tray numx-tray', top);
-    const trayIn = el('div', 'tray-in', tray);
-    const tilesBox = el('div', 'numx-tiles', wrap);
-    let objs = [];
-    let current = 0;
-    let item = null;
+  // ---------------- Sayılar: birlikte çizelim ----------------
+  // Rakam yolları 60x100'lük kutuda. Her rakam bir ya da iki çizgi; çizgi yazılış yönünde.
+  const DIGIT_STROKES = (() => {
+    const arc = (cx, cy, rx, ry, a0, a1) => {
+      const pts = []; const k = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 8));
+      for (let i = 0; i <= k; i++) { const a = (a0 + (a1 - a0) * i / k) * Math.PI / 180; pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+      return pts;
+    };
+    const eight = [];
+    for (let i = 0; i <= 64; i++) { const t = i / 64 * 2 * Math.PI; eight.push([30 - 24 * Math.sin(2 * t), 50 - 42 * Math.cos(t)]); }
+    return {
+      0: [arc(30, 50, 24, 42, -90, -450)],
+      1: [[[14, 26], [34, 8], [34, 92]]],
+      2: [[...arc(30, 30, 22, 22, -170, 35), [8, 92], [54, 92]]],
+      3: [[...arc(28, 29, 21, 20, -160, 90), ...arc(28, 71, 23, 21, -90, 160)]],
+      4: [[[38, 8], [6, 64], [56, 64]], [[42, 32], [42, 92]]],
+      5: [[[50, 8], [14, 8], [12, 44], ...arc(29, 64, 23, 26, -130, 150)]],
+      6: [[...arc(50, 70, 40, 60, -95, -180), ...arc(30, 70, 20, 22, 180, -180)]],
+      7: [[[8, 8], [54, 8], [22, 92]]],
+      8: [eight],
+      9: [[...arc(30, 30, 21, 22, -20, -380), [50, 92]]],
+    };
+  })();
+  // Yolu eşit aralıklı noktalara böl (her 2 birimde bir)
+  function resample(pts, d) {
+    const out = [pts[0]];
+    let carry = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      let t = d - carry;
+      while (t <= len) { out.push([x0 + (x1 - x0) * t / len, y0 + (y1 - y0) * t / len]); t += d; }
+      carry = len - (t - d);
+    }
+    const last = pts[pts.length - 1], end = out[out.length - 1];
+    if (Math.hypot(last[0] - end[0], last[1] - end[1]) > 0.5) out.push(last);
+    return out;
+  }
+  const DRAW_COLORS = ['#ff7aa8', '#5bbf86', '#5aa7f0', '#ffae3d', '#a77fe0'];
+  const cap = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1);
 
+  function numbersExplore() {
+    const intro = () => S.tr('Bir sayı seç, birlikte çizelim!');
+    const { main, mascot: bunny } = gameFrame({ title: 'Sayılar', bg: A.bg.beach, kind: 'bunny', onSpeak: intro });
+    const drawn = new Set(JSON.parse(localStorage.getItem('dupduru.numDrawn') || '[]'));
+    const wrap = el('div', 'drawx', main);
+    const panel = el('div', 'panel drawx-panel', wrap);
+    const cv = el('canvas', 'drawx-canvas', panel);
+    const ctx = cv.getContext('2d');
+    const tilesBox = el('div', 'drawx-tiles', wrap);
     const tiles = [];
-    for (let n = 1; n <= 10; n++) {
-      const t = el('button', 'num-tile' + (seen.has(n) ? ' seen' : ''), tilesBox);
+    for (let n = 1; n <= 20; n++) {
+      const t = el('button', 'num-tile' + (drawn.has(n) ? ' seen' : ''), tilesBox);
       img(A.number(n), '', t);
-      tap(t, () => show(n));
+      tap(t, () => start(n));
       tiles.push(t);
     }
-    tap(big, () => { if (current) { S.sfx.pop(); S.tr(NUM_TR[current]); } });
 
-    function show(n) {
+    // Çizim durumu
+    let num = 0, strokes = [], color = DRAW_COLORS[0];
+    let demo = -1;          // gösterimde kaçıncı noktada (-1: gösterim yok)
+    let demoTotal = 0;
+    let cur = 0, idx = 0;   // çocuğun sıradaki çizgisi ve o çizgide geldiği nokta
+    let done = false, drawing = false;
+    let view = { s: 1, x: 0, y: 0, w: 0, h: 0 };
+    const W_DIGIT = 60, GAP = 16, STEP = 2;
+
+    function start(n) {
       timers.forEach(clearTimeout); timers = [];
-      current = n;
+      num = n; done = false; cur = 0; idx = 0; drawing = false;
+      color = DRAW_COLORS[(n - 1) % DRAW_COLORS.length];
       tiles.forEach((t, i) => t.classList.toggle('sel', i + 1 === n));
-      bigImg.src = A.number(n);
-      big.classList.remove('right'); void big.offsetWidth; big.classList.add('right');
+      const digits = String(n).split('');
+      strokes = [];
+      digits.forEach((d, i) => DIGIT_STROKES[d].forEach((st) =>
+        strokes.push(resample(st.map(([x, y]) => [x + i * (W_DIGIT + GAP), y]), STEP))));
+      view.w = digits.length * W_DIGIT + (digits.length - 1) * GAP;
+      demoTotal = strokes.reduce((a, s) => a + s.length, 0);
+      demo = 0;
+      fit();
       S.sfx.pop();
-      let it;
-      do { it = pick(A.allObjects); } while (it === item);
-      item = it;
-      trayIn.innerHTML = '';
-      objs = [];
-      for (let i = 0; i < n; i++) {
-        const o = el('div', 'count-obj hidden', trayIn);
-        img(item.img, '', o);
-        el('div', 'badge', o);
-        o.style.transform = `rotate(${rand(16) - 8}deg)`;
-        objs.push(o);
-      }
-      relayout();
-      bunny.pose('count');
-      S.tr(NUM_TR[n] + '!');
-      objs.forEach((o, i) => later(() => {
-        o.classList.remove('hidden');
-        o.classList.add('counted');
-        o.querySelector('.badge').textContent = i + 1;
-        o.querySelector('.badge').style.fontSize = (o.clientWidth * 0.26) + 'px';
-        S.sfx.pop();
-        S.tr(NUM_TR[i + 1], { queue: true });
-      }, 1100 + i * 800));
-      later(() => {
-        bunny.pose('happy'); bunny.hop();
-        S.tr(`${NUM_TR[n][0].toLocaleUpperCase('tr') + NUM_TR[n].slice(1)} tane ${item.tr}!`, { queue: true });
-        if (!seen.has(n)) {
-          seen.add(n);
-          tiles[n - 1].classList.add('seen');
-          localStorage.setItem('dupduru.numSeen', JSON.stringify([...seen]));
-          addStar(big);
-          if (seen.size === 10) later(() => { confetti(); S.sfx.win(); S.tr('Harika! On sayının hepsini öğrendin!', { queue: true }); }, 1200);
+      bunny.pose('point');
+      S.tr(`${cap(NUM_TR[n])}! Önce ben çizeyim, izle!`);
+      const t0 = performance.now() + 900;
+      const speed = demoTotal / Math.min(3200, 1200 + demoTotal * 12); // nokta / ms
+      const tick = (now) => {
+        if (!cv.isConnected || num !== n) return;
+        if (now >= t0) demo = Math.min(demoTotal, Math.floor((now - t0) * speed));
+        render(now);
+        if (demo < demoTotal) requestAnimationFrame(tick);
+        else {
+          demo = -1;
+          bunny.pose('happy');
+          S.tr('Şimdi sen çiz! Yeşil noktadan başla.', { queue: true });
+          pulse();
         }
-      }, 1100 + n * 800 + 200);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    // Sıradaki noktayı yanıp sönen yeşil daire ile göster
+    function pulse() {
+      const n = num;
+      const loop = (now) => {
+        if (!cv.isConnected || num !== n || done || demo >= 0) return;
+        render(now);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    function fit() {
+      const r = panel.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pad = 18; // birim: çizgi kalınlığı ve kenar boşluğu
+      const s = Math.min(r.width / (view.w + 2 * pad), r.height / (100 + 2 * pad));
+      view.s = s;
+      view.x = (r.width - view.w * s) / 2;
+      view.y = (r.height - 100 * s) / 2;
+      render(performance.now());
+    }
+
+    function path(pts, upto) {
+      if (upto < 1) return;
+      ctx.beginPath();
+      ctx.moveTo(view.x + pts[0][0] * view.s, view.y + pts[0][1] * view.s);
+      for (let i = 1; i <= upto && i < pts.length; i++) ctx.lineTo(view.x + pts[i][0] * view.s, view.y + pts[i][1] * view.s);
+      ctx.stroke();
+    }
+
+    function render(now) {
+      const r = panel.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      if (!num) return;
+      const s = view.s;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // Kılavuz: kalın açık yol ve ortasında kesikli çizgi
+      ctx.strokeStyle = '#ece4f7'; ctx.lineWidth = 17 * s;
+      strokes.forEach((p) => path(p, p.length - 1));
+      ctx.strokeStyle = '#c3b2de'; ctx.lineWidth = 1.6 * s; ctx.setLineDash([3 * s, 4 * s]);
+      strokes.forEach((p) => path(p, p.length - 1));
+      ctx.setLineDash([]);
+      // Tavşanın gösterimi
+      if (demo >= 0) {
+        let left = demo, pen = null;
+        ctx.strokeStyle = '#f9c3d6'; ctx.lineWidth = 12 * s;
+        for (const p of strokes) {
+          const k = Math.min(p.length - 1, left);
+          path(p, k);
+          if (left <= p.length - 1) { pen = p[Math.max(0, k)]; break; }
+          left -= p.length;
+        }
+        if (pen) dot(pen, 7 * s, '#ff7aa8', '#fff');
+        return;
+      }
+      // Çocuğun çizdiği kısım
+      ctx.strokeStyle = color; ctx.lineWidth = 13 * s;
+      strokes.forEach((p, i) => { if (i < cur) path(p, p.length - 1); else if (i === cur) path(p, idx); });
+      if (!done && strokes[cur]) {
+        const p = strokes[cur];
+        if (idx === 0) dot(p[0], (7 + 1.5 * Math.sin(now / 160)) * s, '#4cc06f', '#fff');
+        else dot(p[idx], 6 * s, color, '#fff');
+      }
+    }
+
+    function dot([x, y], rad, fill, ring) {
+      ctx.beginPath();
+      ctx.arc(view.x + x * view.s, view.y + y * view.s, rad, 0, Math.PI * 2);
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.lineWidth = rad * 0.35; ctx.strokeStyle = ring; ctx.stroke();
+    }
+
+    // Parmak sıradaki noktaların yakınından geçtikçe çizgi ilerler (en fazla 14 nokta ileri atlar)
+    function follow(e) {
+      if (done || demo >= 0 || !num) return;
+      const r = cv.getBoundingClientRect();
+      const ux = (e.clientX - r.left - view.x) / view.s, uy = (e.clientY - r.top - view.y) / view.s;
+      const p = strokes[cur];
+      const R = Math.max(16, 6 * U / view.s); // birim: çizgi kalınlığının yaklaşık iki katı
+      let best = -1;
+      for (let i = idx; i < Math.min(p.length, idx + 15); i++) {
+        if (Math.hypot(p[i][0] - ux, p[i][1] - uy) < R) best = i;
+      }
+      if (best <= idx && !(idx === 0 && best === 0)) return;
+      if (idx === 0 && best === 0) { drawing = true; return; }
+      idx = best;
+      if (idx >= p.length - 1) {
+        cur++; idx = 0;
+        S.sfx.pop();
+        if (cur >= strokes.length) finish();
+      }
+      render(performance.now());
+    }
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); drawing = true; follow(e); });
+    cv.addEventListener('pointermove', (e) => { if (drawing) follow(e); });
+    const stop = () => { drawing = false; };
+    cv.addEventListener('pointerup', stop);
+    cv.addEventListener('pointercancel', stop);
+
+    function finish() {
+      done = true;
+      render(performance.now());
+      const n = num;
+      S.sfx.good();
+      bunny.pose('party'); bunny.hop();
+      sparkleAt(panel);
+      S.tr(`Aferin! ${cap(NUM_TR[n])}!`);
+      if (!drawn.has(n)) {
+        drawn.add(n);
+        tiles[n - 1].classList.add('seen');
+        localStorage.setItem('dupduru.numDrawn', JSON.stringify([...drawn]));
+        addStar(tiles[n - 1]);
+        if (drawn.size === 20) later(() => { confetti(); S.sfx.win(); S.tr('Harika! Yirmi sayının hepsini çizdin!', { queue: true }); }, 1200);
+      }
+      // Sıradaki sayıya geç
+      if (n < 20) later(() => { if (num === n && done) { bunny.pose('idle'); start(n + 1); } }, 3200);
     }
 
     relayout = () => {
-      layoutGrid(bigBox, [big], 0.85, 0, 50 * U);
-      layoutGrid(tilesBox, tiles, 0.9, 1.4 * U, 20 * U);
-      if (objs.length) layoutGrid(trayIn, objs, 1, 2.5 * U, 34 * U);
-      objs.forEach((o) => { o.querySelector('.badge').style.fontSize = (o.clientWidth * 0.26) + 'px'; });
+      layoutGrid(tilesBox, tiles, 0.9, 1.2 * U, 18 * U);
+      fit();
     };
-    later(() => S.tr('Bir sayıya dokun, birlikte sayalım!'), 400);
+    later(intro, 400);
+    // İlk açılışta henüz çizilmemiş ilk sayıdan başla
+    const first = [...Array(20)].map((_, i) => i + 1).find((n) => !drawn.has(n)) || 1;
+    later(() => start(first), 2200);
   }
 
   // ---------------- Kelimeler ----------------

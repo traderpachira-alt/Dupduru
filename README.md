@@ -15,8 +15,8 @@ Ana ekranın dörtte üçü İngilizce, dörtte biri sayılar.
 - **Hafıza Kartları**: Kartlar önce kısa süre gösterilir, sonra eşleri bulunur. 3 seviye: 6, 8 ve 12 kart. Açılan her kartın İngilizce adı okunur, eşleşince Türkçe ve İngilizce söylenir.
 
 **Sayılar** (tavşan maskot, Türkçe)
-- **Kaç Tane?**: Nesnelere dokunarak sayma, sonra doğru sayıyı seçme. 5 tur, 1'den 10'a kadar giderek zorlaşır. Yanlış cevapta tavşan çocukla birlikte sayar. Sayılmış bir resme tekrar dokununca İngilizce adı söylenir; doğru cevapta İngilizcesi de söylenir ("three monkeys!").
-- **Sayılar**: 1'den 10'a serbest keşif. Sayıya dokununca nesneler tek tek gelir ve Türkçe sayılır. Her yeni sayı bir yıldız kazandırır.
+- **Kaç Tane?**: Nesnelere dokunarak sayma, sonra doğru sayıyı seçme. 5 tur, 2'den 20'ye kadar giderek zorlaşır. Yanlış cevapta tavşan çocukla birlikte sayar. Sayılmış bir resme tekrar dokununca İngilizce adı söylenir; doğru cevapta İngilizcesi de söylenir ("three monkeys!").
+- **Sayılar**: Birlikte çizelim. 1'den 20'ye bir sayı seçilir; tavşan önce sayıyı çizip gösterir, sonra çocuk yeşil noktadan başlayıp parmağıyla üstünden geçer. Çizgiden uzaklaşan parmak ilerlemez, yarım bırakılan çizgi kaldığı yerden devam eder. Biten sayıdan sonra sıradakine geçilir. Her yeni sayı bir yıldız kazandırır.
 
 **Ödüller** (oyunlarda kazanılan yıldızlarla)
 - **Sürpriz Kutusu** (5 yıldız): İçinden albüm için yeni bir çıkartma çıkar; aynı çıkartma tekrar gelmez. Adı Türkçe ve İngilizce söylenir; çıkan çıkartmaya dokununca İngilizce adı tekrar okunur.

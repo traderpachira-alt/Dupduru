@@ -482,14 +482,12 @@ body.port .zone.num .zone-btns { grid-template-columns: repeat(2, 1fr); }
 .listen-card.say { animation: say .45s; }
 
 /* ---------- Sayılar ---------- */
-.numx { position: absolute; inset: 0; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
-.numx-top { flex: 1; min-height: 0; display: flex; gap: calc(3 * var(--u)); }
-body.port .numx-top { flex-direction: column; }
-.numx-big { flex: 0 0 26%; position: relative; }
-body.port .numx-big { flex-basis: 30%; }
-.numx-tray { flex: 1; min-height: 0; position: relative; }
-.numx-tiles { flex: 0 0 20%; position: relative; }
-body.port .numx-tiles { flex-basis: 22%; }
+.drawx { position: absolute; inset: 0; display: flex; gap: calc(2.5 * var(--u)); }
+body.port .drawx { flex-direction: column; }
+.drawx-panel { flex: 1; min-width: 0; min-height: 0; position: relative; padding: 0; overflow: hidden; }
+.drawx-canvas { position: absolute; left: 0; top: 0; touch-action: none; }
+.drawx-tiles { flex: 0 0 34%; position: relative; }
+body.port .drawx-tiles { flex-basis: 30%; }
 .num-tile {
   position: absolute; background: #fff; border-radius: 22%; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 calc(.6 * var(--u)) 0 #d8c8ef; transition: transform .15s;
