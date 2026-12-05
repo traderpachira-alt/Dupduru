@@ -87,16 +87,8 @@
   // iOS/Safari: ses ancak bir dokunuştan sonra açılabiliyor.
   function unlock() { ac(); }
 
-  // Sessiz düğmesi açıkken de ses çıksın (iOS 16.4+).
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* eski sürüm */ }
-
   function realUnlock() {
-    const c = ac();
-    if (c) { // iOS'ta ses motorunu uyandırmak için kısa sessiz bir ses çal
-      const b = c.createBuffer(1, 1, 22050);
-      const src = c.createBufferSource();
-      src.buffer = b; src.connect(c.destination); src.start(0);
-    }
+    ac(); // efekt seslerini uyandır (müzik çalar gibi davranmadan)
     if (!synth) return;
     const job = pending;
     if (job && !job.started && Date.now() - job.at < 4000 && !muted) {
