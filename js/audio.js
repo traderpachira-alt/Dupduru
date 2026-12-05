@@ -37,7 +37,7 @@
       u.lang = lang;
       const v = pickVoice(lang);
       if (v) u.voice = v;
-      u.rate = lang.startsWith('en') ? 0.85 : 0.95;
+      u.rate = lang.startsWith('en') ? 0.64 : 0.95; // İngilizce yavaş: çocuk her sesi duyabilsin
       u.pitch = 1.1;
       synth.speak(u);
     });
