@@ -4,14 +4,19 @@
 
 ## Oyunlar
 
-**Sayılar** (tavşan maskot, Türkçe)
-- **Kaç Tane?**: Nesnelere dokunarak sayma, sonra doğru sayıyı seçme. 5 tur, 1'den 10'a kadar giderek zorlaşır. Yanlış cevapta tavşan çocukla birlikte sayar. Sayılmış bir resme tekrar dokununca İngilizce adı söylenir; doğru cevapta İngilizcesi de söylenir ("three monkeys!").
+Ana ekranın dörtte üçü İngilizce, dörtte biri sayılar.
+
+**İngilizce** (kedi maskot; yönergeler Türkçe, kelimeler İngilizce)
+- **Harfler**: Serbest keşif. Harfe dokununca İngilizce okunuşu ve iki örnek kelime söylenir ("bee is for ball"). Her yeni harf bir yıldız kazandırır.
+- **Kelimeler**: Paketlerdeki 102 resim 9 türe ayrılmış: hayvanlar, vahşi hayvanlar, meyveler, yiyecekler, oyuncaklar, okul, taşıtlar, doğa, eşyalar. Resme dokununca önce İngilizcesi, sonra Türkçesi söylenir. Bir türün bütün kelimeleri dinlenince 3 yıldız kazanılır.
+- **Dinle Bul**: Bir İngilizce kelime söylenir, çocuk doğru resmi seçer. Seçenekler aynı türden gelir; ilk iki turda 3, sonra 4 resim. 5 tur. Yanlışta o resmin adı ve aranan kelime tekrar söylenir.
+- **Hangisi?**: Gösterilen harfle başlayan resmi bulma. 5 tur.
+- **İlk Harf**: Resim ve ilk harfi eksik kelime gösterilir ("_pple"), çocuk doğru harfi seçer. 5 tur.
 - **Hafıza Kartları**: Kartlar önce kısa süre gösterilir, sonra eşleri bulunur. 3 seviye: 6, 8 ve 12 kart. Açılan her kartın İngilizce adı okunur, eşleşince Türkçe ve İngilizce söylenir.
 
-**İngilizce ABC** (kedi maskot; yönergeler Türkçe, kelimeler İngilizce)
-- **Harfler**: Serbest keşif. Harfe dokununca İngilizce okunuşu ve iki örnek kelime söylenir ("bee is for ball"). Her yeni harf bir yıldız kazandırır.
-- **Hangisi?**: Gösterilen harfle başlayan resmi bulma. 5 tur.
-- **Kelimeler**: Paketlerdeki 102 resim 9 türe ayrılmış: hayvanlar, vahşi hayvanlar, meyveler, yiyecekler, oyuncaklar, okul, taşıtlar, doğa, eşyalar. Resme dokununca önce İngilizcesi, sonra Türkçesi söylenir. Bir türün bütün kelimeleri dinlenince 3 yıldız kazanılır.
+**Sayılar** (tavşan maskot, Türkçe)
+- **Kaç Tane?**: Nesnelere dokunarak sayma, sonra doğru sayıyı seçme. 5 tur, 1'den 10'a kadar giderek zorlaşır. Yanlış cevapta tavşan çocukla birlikte sayar. Sayılmış bir resme tekrar dokununca İngilizce adı söylenir; doğru cevapta İngilizcesi de söylenir ("three monkeys!").
+- **Sayılar**: 1'den 10'a serbest keşif. Sayıya dokununca nesneler tek tek gelir ve Türkçe sayılır. Her yeni sayı bir yıldız kazandırır.
 
 **Ödüller** (oyunlarda kazanılan yıldızlarla)
 - **Sürpriz Kutusu** (5 yıldız): İçinden albüm için yeni bir çıkartma çıkar; aynı çıkartma tekrar gelmez. Adı Türkçe ve İngilizce söylenir; çıkan çıkartmaya dokununca İngilizce adı tekrar okunur.

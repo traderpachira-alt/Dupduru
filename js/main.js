@@ -45,7 +45,7 @@
   function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
 
   // Her güncellemede artır; açılış ekranının altında görünür, sw.js'deki CODE_CACHE ile aynı tut.
-  const VERSION = 7;
+  const VERSION = 8;
 
   // ---------------- Ölçü birimi ----------------
   // u: kısa kenar en az 100u, uzun kenar en az 150u olacak şekilde seçilir.
@@ -304,12 +304,30 @@
       tap(b, () => { S.sfx.pop(); go(target); });
     }
 
-    const z1 = zone('Sayılar', 'bunny');
-    gameBtn(z1, 'Kaç Tane?', (d) => {
-      img(A.groups.fruits[9].img, '', d);
-      img(A.number(3), '', d);
-    }, countGame);
-    gameBtn(z1, 'Hafıza Kartları', (d) => {
+    const wordImg = (w) => A.wordCats.flatMap((c) => c.words).find((x) => x.en === w).img;
+    const z2 = zone('İngilizce', 'cat');
+    z2.parentNode.classList.add('en');
+    gameBtn(z2, 'Harfler', (d) => {
+      d.classList.add('three');
+      ['A', 'B', 'C'].forEach((L) => img(A.letter(L), '', d));
+    }, abcExplore);
+    gameBtn(z2, 'Kelimeler', (d) => {
+      d.classList.add('three');
+      ['strawberry', 'car', 'lion'].forEach((w) => img(wordImg(w), '', d));
+    }, words);
+    gameBtn(z2, 'Dinle Bul', (d) => {
+      el('div', 'emo', d, { textContent: '🔊' });
+      img(wordImg('banana'), '', d);
+    }, listenGame);
+    gameBtn(z2, 'Hangisi?', (d) => {
+      img(A.letter('A'), '', d);
+      img(A.abc.A[0].img, '', d);
+    }, abcQuiz);
+    gameBtn(z2, 'İlk Harf', (d) => {
+      img(wordImg('kite'), '', d);
+      img(A.letter('K'), '', d);
+    }, firstLetter);
+    gameBtn(z2, 'Hafıza', (d) => {
       const back = el('div', 'mini back', d);
       back.style.transform = 'rotate(-8deg)';
       const front = el('div', 'mini front', d);
@@ -317,19 +335,16 @@
       img(A.groups.toys[2].img, '', front);
     }, memoryGame);
 
-    const z2 = zone('İngilizce ABC', 'cat');
-    gameBtn(z2, 'Harfler', (d) => {
+    const z1 = zone('Sayılar', 'bunny');
+    z1.parentNode.classList.add('num');
+    gameBtn(z1, 'Kaç Tane?', (d) => {
+      img(A.groups.fruits[9].img, '', d);
+      img(A.number(3), '', d);
+    }, countGame);
+    gameBtn(z1, 'Sayılar', (d) => {
       d.classList.add('three');
-      ['A', 'B', 'C'].forEach((L) => img(A.letter(L), '', d));
-    }, abcExplore);
-    gameBtn(z2, 'Hangisi?', (d) => {
-      img(A.letter('A'), '', d);
-      img(A.abc.A[0].img, '', d);
-    }, abcQuiz);
-    gameBtn(z2, 'Kelimeler', (d) => {
-      d.classList.add('three');
-      ['strawberry', 'car', 'lion'].forEach((w) => img(A.wordCats.flatMap((c) => c.words).find((x) => x.en === w).img, '', d));
-    }, words);
+      [1, 2, 3].forEach((n) => img(A.number(n), '', d));
+    }, numbersExplore);
 
     // Ödüller: sürpriz kutusu, albüm, dolap
     const rw = el('div', 'rewards', wrap);
@@ -484,7 +499,7 @@
     const pairs = MEM_LEVELS[level];
     setProgress(MEM_LEVELS.length, level);
     const { main, mascot: bunny } = gameFrame({
-      title: 'Hafıza Kartları', bg: level === 1 ? A.bg.room : A.bg.night, kind: 'bunny',
+      title: 'Hafıza Kartları', bg: level === 1 ? A.bg.abcClouds : A.bg.abcNight, kind: 'cat',
       onSpeak: () => S.tr('Aynı resimleri bul!'),
     });
 
@@ -542,7 +557,7 @@
             later(() => {
               setProgress(MEM_LEVELS.length, level + 1);
               showEnd({
-                title: 'Süper!', kind: 'bunny', earned: pairs,
+                title: 'Süper!', kind: 'cat', earned: pairs,
                 say: () => S.tr('Süper! Hepsini buldun!'),
                 onReplay: () => go(memoryGame, level),
                 onNext: level < MEM_LEVELS.length - 1 ? () => go(memoryGame, level + 1) : null,
@@ -867,6 +882,235 @@
   }
 
   // ---- Albüm ----
+  // ---------------- Dinle Bul ----------------
+  // İngilizce kelimeyi duy, doğru resmi bul. Seçenekler aynı türden (ör. hepsi meyve).
+  function listenGame() {
+    const TOTAL = 5;
+    const cats = sample(A.wordCats.filter((c) => c.words.length >= 4), TOTAL);
+    let round = 0;
+    let earned = 0;
+    setProgress(TOTAL, 0);
+
+    function playRound() {
+      screen.innerHTML = '';
+      hudTitle.innerHTML = '';
+      const cat = cats[round];
+      const k = round < 2 ? 3 : 4;
+      const options = sample(cat.words, k);
+      const answer = pick(options);
+      const say = () => S.en(answer.en);
+      const instr = () => S.speak(round === 0 ? [['Dinle ve doğru resmi bul!', 'tr-TR'], [answer.en, 'en-US']] : [[answer.en, 'en-US']]);
+      const { main, mascot: catM } = gameFrame({
+        title: 'Dinle Bul', bg: round % 2 ? A.bg.abcClouds : A.bg.abcBeach, kind: 'cat', onSpeak: say,
+      });
+      const wrap = el('div', 'quiz-wrap', main);
+      const leftBox = el('div', 'quiz-letter', wrap);
+      const optsBox = el('div', 'quiz-opts', wrap);
+      const sp = el('button', 'card abs listen-card', leftBox);
+      el('div', 'emo', sp, { textContent: '🔊' });
+      tap(sp, () => { sp.classList.remove('say'); void sp.offsetWidth; sp.classList.add('say'); say(); });
+
+      let solved = false;
+      const cards = options.map((o) => {
+        const c = el('button', 'card abs has-word', optsBox);
+        img(o.img, '', c);
+        el('div', 'word-label', c, { textContent: o.en });
+        tap(c, () => {
+          if (solved || c.classList.contains('wrong')) return;
+          c.classList.add('show-word');
+          if (o === answer) {
+            solved = true;
+            c.classList.add('right');
+            S.sfx.good();
+            catM.pose('party'); catM.hop();
+            sparkleAt(c);
+            addStar(c);
+            earned++;
+            S.speak([[`Yes! ${o.en}!`, 'en-US'], [o.tr + '.', 'tr-TR']]);
+            later(() => {
+              round++;
+              setProgress(TOTAL, round);
+              if (round < TOTAL) { playRound(); relayout(); }
+              else showEnd({
+                title: 'Great job!', kind: 'cat', earned,
+                say: () => S.speak([['Great job!', 'en-US'], ['Harika! Çok iyi dinledin!', 'tr-TR']]),
+                onReplay: () => go(listenGame),
+              });
+            }, 3000);
+          } else {
+            c.classList.add('wrong');
+            S.sfx.bad();
+            catM.pose('think');
+            S.speak([[o.en + '.', 'en-US'], ['Tekrar dinle:', 'tr-TR'], [answer.en, 'en-US']]);
+          }
+        });
+        return c;
+      });
+      relayout = () => {
+        const r0 = layoutGrid(leftBox, [sp], 0.85, 0, 50 * U);
+        sp.firstChild.style.fontSize = (r0.h * 0.42) + 'px';
+        const r = layoutGrid(optsBox, cards, 0.8, 2.5 * U, 46 * U);
+        cards.forEach((c) => { c.querySelector('.word-label').style.fontSize = (r.h * 0.11) + 'px'; });
+      };
+      later(instr, 500);
+    }
+    playRound();
+  }
+
+  // ---------------- İlk Harf ----------------
+  // Resmin İngilizce adı hangi harfle başlıyor? (Hangisi?'nin tersi)
+  function firstLetter() {
+    const TOTAL = 5;
+    const letters = sample(A.letters, TOTAL);
+    let round = 0;
+    let earned = 0;
+    setProgress(TOTAL, 0);
+
+    function playRound() {
+      screen.innerHTML = '';
+      hudTitle.innerHTML = '';
+      const L = letters[round];
+      const word = pick(A.abc[L]);
+      const instr = () => S.speak(round === 0
+        ? [['Bu kelime hangi harfle başlıyor?', 'tr-TR'], [word.word + '!', 'en-US']]
+        : [[word.word + '!', 'en-US']]);
+      const { main, mascot: catM } = gameFrame({
+        title: 'İlk Harf', bg: round % 2 ? A.bg.abcNight : A.bg.abcMeadow, kind: 'cat', onSpeak: instr,
+      });
+      const wrap = el('div', 'quiz-wrap', main);
+      const picBox = el('div', 'quiz-letter', wrap);
+      const optsBox = el('div', 'quiz-opts', wrap);
+      const pc = el('button', 'card abs has-word show-word', picBox);
+      img(word.img, '', pc);
+      const lbl = el('div', 'word-label', pc, { textContent: '_' + word.word.slice(1) });
+      tap(pc, () => { S.sfx.pop(); S.en(word.word); });
+
+      const k = round < 2 ? 3 : 4;
+      const options = shuffle([L, ...sample(A.letters.filter((x) => x !== L), k - 1)]);
+      let solved = false;
+      const cards = options.map((x) => {
+        const c = el('button', 'card abs', optsBox);
+        img(A.letter(x), '', c);
+        tap(c, () => {
+          if (solved || c.classList.contains('wrong')) return;
+          if (x === L) {
+            solved = true;
+            c.classList.add('right');
+            lbl.innerHTML = wordHTML(word.word);
+            S.sfx.good();
+            catM.pose('party'); catM.hop();
+            sparkleAt(c);
+            addStar(c);
+            earned++;
+            S.en(`Yes! ${LETTER_SAY[L]}! ${word.word} starts with ${LETTER_SAY[L]}.`);
+            later(() => {
+              round++;
+              setProgress(TOTAL, round);
+              if (round < TOTAL) { playRound(); relayout(); }
+              else showEnd({
+                title: 'Great job!', kind: 'cat', earned,
+                say: () => S.speak([['Great job!', 'en-US'], ['Harika! Hepsini buldun!', 'tr-TR']]),
+                onReplay: () => go(firstLetter),
+              });
+            }, 3400);
+          } else {
+            c.classList.add('wrong');
+            S.sfx.bad();
+            catM.pose('think');
+            S.en(`${LETTER_SAY[x]}. Try again!`);
+          }
+        });
+        return c;
+      });
+      relayout = () => {
+        const r0 = layoutGrid(picBox, [pc], 0.85, 0, 60 * U);
+        lbl.style.fontSize = (r0.h * 0.11) + 'px';
+        layoutGrid(optsBox, cards, 0.85, 2.5 * U, 40 * U);
+      };
+      later(instr, 500);
+    }
+    playRound();
+  }
+
+  // ---------------- Sayılar (1-10) ----------------
+  // Sayıya dokun: büyük sayı ve o kadar nesne gelir, tavşan Türkçe sayar.
+  function numbersExplore() {
+    const { main, mascot: bunny } = gameFrame({ title: 'Sayılar', bg: A.bg.beach, kind: 'bunny',
+      onSpeak: () => S.tr('Bir sayıya dokun, birlikte sayalım!') });
+    const seen = new Set(JSON.parse(localStorage.getItem('dupduru.numSeen') || '[]'));
+    const wrap = el('div', 'numx', main);
+    const top = el('div', 'numx-top', wrap);
+    const bigBox = el('div', 'numx-big', top);
+    const big = el('button', 'card abs', bigBox);
+    const bigImg = img(A.number(1), '', big);
+    const tray = el('div', 'panel dashed tray numx-tray', top);
+    const trayIn = el('div', 'tray-in', tray);
+    const tilesBox = el('div', 'numx-tiles', wrap);
+    let objs = [];
+    let current = 0;
+    let item = null;
+
+    const tiles = [];
+    for (let n = 1; n <= 10; n++) {
+      const t = el('button', 'num-tile' + (seen.has(n) ? ' seen' : ''), tilesBox);
+      img(A.number(n), '', t);
+      tap(t, () => show(n));
+      tiles.push(t);
+    }
+    tap(big, () => { if (current) { S.sfx.pop(); S.tr(NUM_TR[current]); } });
+
+    function show(n) {
+      timers.forEach(clearTimeout); timers = [];
+      current = n;
+      tiles.forEach((t, i) => t.classList.toggle('sel', i + 1 === n));
+      bigImg.src = A.number(n);
+      big.classList.remove('right'); void big.offsetWidth; big.classList.add('right');
+      S.sfx.pop();
+      let it;
+      do { it = pick(A.allObjects); } while (it === item);
+      item = it;
+      trayIn.innerHTML = '';
+      objs = [];
+      for (let i = 0; i < n; i++) {
+        const o = el('div', 'count-obj hidden', trayIn);
+        img(item.img, '', o);
+        el('div', 'badge', o);
+        o.style.transform = `rotate(${rand(16) - 8}deg)`;
+        objs.push(o);
+      }
+      relayout();
+      bunny.pose('count');
+      S.tr(NUM_TR[n] + '!');
+      objs.forEach((o, i) => later(() => {
+        o.classList.remove('hidden');
+        o.classList.add('counted');
+        o.querySelector('.badge').textContent = i + 1;
+        o.querySelector('.badge').style.fontSize = (o.clientWidth * 0.26) + 'px';
+        S.sfx.pop();
+        S.tr(NUM_TR[i + 1], { queue: true });
+      }, 1100 + i * 800));
+      later(() => {
+        bunny.pose('happy'); bunny.hop();
+        S.tr(`${NUM_TR[n][0].toLocaleUpperCase('tr') + NUM_TR[n].slice(1)} tane ${item.tr}!`, { queue: true });
+        if (!seen.has(n)) {
+          seen.add(n);
+          tiles[n - 1].classList.add('seen');
+          localStorage.setItem('dupduru.numSeen', JSON.stringify([...seen]));
+          addStar(big);
+          if (seen.size === 10) later(() => { confetti(); S.sfx.win(); S.tr('Harika! On sayının hepsini öğrendin!', { queue: true }); }, 1200);
+        }
+      }, 1100 + n * 800 + 200);
+    }
+
+    relayout = () => {
+      layoutGrid(bigBox, [big], 0.85, 0, 50 * U);
+      layoutGrid(tilesBox, tiles, 0.9, 1.4 * U, 20 * U);
+      if (objs.length) layoutGrid(trayIn, objs, 1, 2.5 * U, 34 * U);
+      objs.forEach((o) => { o.querySelector('.badge').style.fontSize = (o.clientWidth * 0.26) + 'px'; });
+    };
+    later(() => S.tr('Bir sayıya dokun, birlikte sayalım!'), 400);
+  }
+
   // ---------------- Kelimeler ----------------
   // Türler (meyveler, taşıtlar...) -> o türün resimleri. Resme dokununca İngilizcesi, sonra Türkçesi.
   const heardWords = () => new Set(JSON.parse(localStorage.getItem('dupduru.wordsHeard') || '[]'));
