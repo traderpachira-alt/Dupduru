@@ -20,12 +20,20 @@
     return pool.find((v) => /natural|enhanced|premium|google/i.test(v.name)) || pool[0] || null;
   }
 
+  // iPhone/iPad sesi ancak parmak ekrandan kalkınca (touchend) açıyor; oyun ise dokunur dokunmaz
+  // tepki veriyor. Açılmadan önce istenen konuşma sessizce düşerse, kilit açılınca tekrar söylenir.
+  let unlocked = false;
+  let pending = null; // { parts, at, started }
+
   // parts: [[metin, dil], ...]  — sırayla konuşur. Önceki konuşmayı keser.
   function speak(parts, opts) {
     if (!synth || muted) return;
     if (!opts || !opts.queue) synth.cancel();
+    const job = { parts, at: Date.now(), started: false };
+    if (!unlocked) pending = job;
     parts.forEach(([text, lang]) => {
       const u = new SpeechSynthesisUtterance(text);
+      u.onstart = () => { job.started = true; };
       u.lang = lang;
       const v = pickVoice(lang);
       if (v) u.voice = v;
@@ -77,7 +85,39 @@
   }
 
   // iOS/Safari: ses ancak bir dokunuştan sonra açılabiliyor.
-  function unlock() { ac(); if (synth && !muted) { const u = new SpeechSynthesisUtterance(''); synth.speak(u); } }
+  function unlock() { ac(); }
+
+  // Sessiz düğmesi açıkken de ses çıksın (iOS 16.4+).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* eski sürüm */ }
+
+  function realUnlock() {
+    const c = ac();
+    if (c) { // iOS'ta ses motorunu uyandırmak için kısa sessiz bir ses çal
+      const b = c.createBuffer(1, 1, 22050);
+      const src = c.createBufferSource();
+      src.buffer = b; src.connect(c.destination); src.start(0);
+    }
+    if (!synth) return;
+    const job = pending;
+    if (job && !job.started && Date.now() - job.at < 4000 && !muted) {
+      // İstenen konuşma başlamamış: bu dokunuşun içinde yeniden söyle
+      synth.cancel();
+      speak(job.parts);
+    } else if (!muted) {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      synth.speak(u);
+    }
+    unlocked = true;
+    pending = null;
+  }
+  // Masaüstünde fare tıklaması zaten izin verir; konuşma başladıysa tekrar söylenmez.
+  function onFirst(ev) {
+    if (ev.type === 'pointerup' && ev.pointerType !== 'mouse') return; // dokunmatikte touchend beklenir
+    if (!unlocked) realUnlock();
+    else if (ctx && ctx.state !== 'running') ctx.resume(); // arka plandan dönünce ses uyusun kalmasın
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach((t) => document.addEventListener(t, onFirst, true));
 
   window.AUDIO = { speak, tr, en, sfx, unlock, isMuted: () => muted, setMuted, stop: () => synth && synth.cancel() };
 })();

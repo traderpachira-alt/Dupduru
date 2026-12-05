@@ -45,7 +45,7 @@
   function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
 
   // Her güncellemede artır; açılış ekranının altında görünür, sw.js'deki CODE_CACHE ile aynı tut.
-  const VERSION = 3;
+  const VERSION = 4;
 
   // ---------------- Ölçü birimi ----------------
   // u: kısa kenar en az 100u, uzun kenar en az 150u olacak şekilde seçilir.
