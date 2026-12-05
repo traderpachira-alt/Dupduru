@@ -436,3 +436,29 @@ body.port .end-mascot { height: calc(26 * var(--u)); right: calc(-3 * var(--u));
 @keyframes say { 0% { scale: 1; } 30% { scale: 1.2 .88; } 60% { scale: .92 1.08; } 100% { scale: 1; } }
 
 .start .version { position: absolute; bottom: calc(1.5 * var(--u)); left: 50%; transform: translateX(-50%); font-size: calc(3 * var(--u)); color: rgba(60,60,110,.55); font-weight: 600; }
+
+/* ---------- Kelimeler ---------- */
+.wcat {
+  position: absolute; border-radius: 16%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 calc(.8 * var(--u)) 0 rgba(90,60,140,.18), inset 0 0 0 calc(.6 * var(--u)) rgba(255,255,255,.7);
+  transition: transform .15s; padding: 4%;
+}
+.wcat:active { transform: scale(.95); }
+.wcat > img:first-child { object-fit: contain; }
+.wcat .name { font-weight: 700; color: #4d3a6e; line-height: 1.05; text-align: center; margin-top: 4%; }
+.wcat .count { font-size: .72em; font-weight: 600; color: #7a6496; }
+.wcat .done { position: absolute; right: -6%; top: -6%; width: 28%; height: 28%; object-fit: contain; }
+.word-panel { position: absolute; inset: 0; }
+.word-grid { position: absolute; inset: calc(2.5 * var(--u)); }
+.word-card {
+  position: absolute; background: #fff; border-radius: 16%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; box-shadow: 0 calc(.6 * var(--u)) 0 rgba(90,60,140,.16); padding: 4% 3%;
+}
+.word-card img { object-fit: contain; }
+.word-card .en { font-weight: 700; color: #4d3a6e; line-height: 1.05; margin-top: 3%; white-space: nowrap; }
+.word-card .tr { font-size: .68em; font-weight: 600; color: #9a86b5; line-height: 1.1; white-space: nowrap; }
+.word-card.heard::after {
+  content: '✓'; position: absolute; right: 6%; top: 5%; width: 1.15em; height: 1.15em; border-radius: 50%;
+  background: #7fd3a0; color: #fff; font-size: .8em; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.word-card.say { animation: say .45s; }

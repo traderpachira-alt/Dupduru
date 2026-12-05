@@ -11,6 +11,7 @@
 **İngilizce ABC** (kedi maskot; yönergeler Türkçe, kelimeler İngilizce)
 - **Harfler**: Serbest keşif. Harfe dokununca İngilizce okunuşu ve iki örnek kelime söylenir ("bee is for ball"). Her yeni harf bir yıldız kazandırır.
 - **Hangisi?**: Gösterilen harfle başlayan resmi bulma. 5 tur.
+- **Kelimeler**: Paketlerdeki 102 resim 9 türe ayrılmış: hayvanlar, vahşi hayvanlar, meyveler, yiyecekler, oyuncaklar, okul, taşıtlar, doğa, eşyalar. Resme dokununca önce İngilizcesi, sonra Türkçesi söylenir. Bir türün bütün kelimeleri dinlenince 3 yıldız kazanılır.
 
 **Ödüller** (oyunlarda kazanılan yıldızlarla)
 - **Sürpriz Kutusu** (5 yıldız): İçinden albüm için yeni bir çıkartma çıkar; aynı çıkartma tekrar gelmez. Adı Türkçe ve İngilizce söylenir; çıkan çıkartmaya dokununca İngilizce adı tekrar okunur.

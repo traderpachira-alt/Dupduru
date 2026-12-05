@@ -104,6 +104,26 @@
     { id: 'abc2', tr: 'ABC 2', items: abcItems(13, 26) },
   ];
   A.allStickers = [].concat(...A.albums.map((a) => a.items));
+
+  // Kelimeler: bütün resimler türlerine göre. Her kelimenin İngilizcesi ve Türkçesi var.
+  const byEn = {};
+  A.allStickers.forEach((o) => { if (!byEn[o.en]) byEn[o.en] = o; });
+  const RENAME = { airplane: 'toy plane' }; // resim oyuncak uçak, kelime "airplane"
+  const wcat = (id, tr, en, color, icon, words) => ({
+    id, tr, en, color, icon: byEn[icon].img,
+    words: words.map((w) => { const o = byEn[RENAME[w] || w]; return { img: o.img, en: w, tr: o.tr }; }),
+  });
+  A.wordCats = [
+    wcat('pets', 'Hayvanlar', 'Animals', '#ffd9a8', 'dog', ['cat', 'dog', 'rabbit', 'bird', 'duck', 'cow', 'pig', 'sheep', 'frog', 'turtle', 'snail', 'ant']),
+    wcat('wild', 'Vahşi Hayvanlar', 'Wild animals', '#ffe59a', 'lion', ['lion', 'elephant', 'zebra', 'monkey', 'bear', 'panda', 'fox', 'whale', 'octopus', 'unicorn']),
+    wcat('fruits', 'Meyveler', 'Fruits', '#ffc9d6', 'strawberry', ['apple', 'banana', 'orange', 'strawberry', 'cherry', 'grape', 'watermelon', 'pear', 'peach', 'lemon', 'kiwi', 'plum', 'mango', 'pineapple', 'coconut']),
+    wcat('food', 'Yiyecekler', 'Food', '#f6d2b8', 'cupcake', ['egg', 'juice', 'ice cream', 'cake slice', 'cupcake', 'cookie', 'donut', 'candy', 'lollipop', 'chocolate bar', 'waffle', 'jelly', 'caramel', 'macaron', 'marshmallow']),
+    wcat('toys', 'Oyuncaklar', 'Toys', '#d6c8f5', 'ball', ['ball', 'doll', 'kite', 'drum', 'block', 'robot', 'rubber duck', 'yo-yo', 'xylophone', 'spinning top', 'jump rope', 'puzzle piece', 'rocking horse', 'gift', 'queen']),
+    wcat('school', 'Okul', 'School', '#c8e6f7', 'backpack', ['book', 'pen', 'pencil', 'crayon', 'eraser', 'ruler', 'scissors', 'backpack', 'notebook', 'paintbrush', 'glue stick', 'calculator', 'quill']),
+    wcat('vehicles', 'Taşıtlar', 'Vehicles', '#bfe8d0', 'car', ['car', 'train', 'airplane', 'rocket', 'yacht']),
+    wcat('nature', 'Doğa', 'Nature', '#d4efb5', 'rainbow', ['sun', 'moon', 'star', 'rainbow', 'tree', 'flower', 'leaf', 'nest', 'volcano']),
+    wcat('things', 'Eşyalar', 'Things', '#f3d3ec', 'house', ['house', 'igloo', 'key', 'umbrella', 'hat', 'vase', 'zipper', 'x-ray']),
+  ];
   A.gift = url(ABC + 'Object/PNG/gift.png');
   A.notebook = url(ABC + 'Object/PNG/notebook.png');
 

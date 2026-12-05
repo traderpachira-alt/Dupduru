@@ -3,7 +3,7 @@
 // - Kod (html/js/css): internetten taze hali istenir; 1.5 sn içinde gelmezse
 //   telefondaki kopya açılır (yavaş internette beyaz ekranda beklemesin).
 // Görseller değişirse IMG_CACHE adını artır.
-const CODE_CACHE = 'dupduru-code-v5';
+const CODE_CACHE = 'dupduru-code-v6';
 const IMG_CACHE = 'dupduru-img-v1';
 const CODE = ['./', 'index.html', 'css/style.css', 'js/assets.js', 'js/audio.js', 'js/wardrobe.js', 'js/main.js', 'manifest.json',
   'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2', 'icons/icon-192.png'];

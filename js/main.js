@@ -45,7 +45,7 @@
   function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
 
   // Her güncellemede artır; açılış ekranının altında görünür, sw.js'deki CODE_CACHE ile aynı tut.
-  const VERSION = 5;
+  const VERSION = 6;
 
   // ---------------- Ölçü birimi ----------------
   // u: kısa kenar en az 100u, uzun kenar en az 150u olacak şekilde seçilir.
@@ -148,8 +148,9 @@
   }
 
   const homeBtn = $('#btn-home');
-  img(A.button('Home'), '', homeBtn);
-  tap(homeBtn, () => { S.sfx.pop(); go(home); });
+  const homeIcon = img(A.button('Home'), '', homeBtn);
+  let backTo = null; // ev butonu bir üst ekrana dönsün (örn. kelime türünden tür listesine)
+  tap(homeBtn, () => { S.sfx.pop(); go(backTo || home); });
 
   const soundBtn = $('#btn-sound');
   function drawSound() { soundBtn.textContent = S.isMuted() ? '🔇' : '🔊'; }
@@ -167,6 +168,7 @@
     timers.forEach(clearTimeout); timers = [];
     S.stop();
     relayout = null;
+    backTo = null;
     screen.innerHTML = '';
     overlay.innerHTML = ''; overlay.classList.remove('active');
     progress.innerHTML = '';
@@ -174,6 +176,7 @@
     hud.classList.toggle('no-home', screenFn === home);
     hud.classList.toggle('hidden', screenFn === start);
     screenFn(arg);
+    homeIcon.src = A.button(backTo ? 'Back' : 'Home');
     if (relayout) relayout();
   }
 
@@ -323,6 +326,10 @@
       img(A.letter('A'), '', d);
       img(A.abc.A[0].img, '', d);
     }, abcQuiz);
+    gameBtn(z2, 'Kelimeler', (d) => {
+      d.classList.add('three');
+      ['strawberry', 'car', 'lion'].forEach((w) => img(A.wordCats.flatMap((c) => c.words).find((x) => x.en === w).img, '', d));
+    }, words);
 
     // Ödüller: sürpriz kutusu, albüm, dolap
     const rw = el('div', 'rewards', wrap);
@@ -860,6 +867,86 @@
   }
 
   // ---- Albüm ----
+  // ---------------- Kelimeler ----------------
+  // Türler (meyveler, taşıtlar...) -> o türün resimleri. Resme dokununca İngilizcesi, sonra Türkçesi.
+  const heardWords = () => new Set(JSON.parse(localStorage.getItem('dupduru.wordsHeard') || '[]'));
+  const doneCats = () => JSON.parse(localStorage.getItem('dupduru.wordsDone') || '[]');
+  const WORD_PRIZE = 3;
+
+  function words() {
+    const { main } = gameFrame({ title: 'Kelimeler', bg: A.bg.abcMeadow });
+    const heard = heardWords();
+    const done = doneCats();
+    const cards = A.wordCats.map((cat) => {
+      const c = el('button', 'wcat', main);
+      c.style.background = cat.color;
+      img(cat.icon, '', c);
+      el('div', 'name', c, { textContent: cat.tr });
+      const n = cat.words.filter((w) => heard.has(w.en)).length;
+      el('div', 'count', c, { textContent: n + '/' + cat.words.length });
+      if (done.includes(cat.id)) img(A.reward('Trophy'), 'done', c);
+      tap(c, () => { S.sfx.pop(); go(wordCat, cat); });
+      return c;
+    });
+    relayout = () => {
+      const { w, h } = layoutGrid(main, cards, 1.05, 2.5 * U, 40 * U);
+      cards.forEach((c) => { c.style.fontSize = (w * 0.12) + 'px'; size(c.firstChild, w * 0.6, h * 0.48); });
+    };
+    later(() => S.tr('Hangi kelimeleri öğrenmek istersin?'), 400);
+  }
+
+  function wordCat(cat) {
+    backTo = words;
+    const { main, mascot: cat2 } = gameFrame({ title: cat.tr, bg: A.bg.abcMeadow, kind: 'cat',
+      onSpeak: () => S.speak([[cat.tr, 'tr-TR'], [cat.en, 'en-US']]) });
+    const panel = el('div', 'panel word-panel', main);
+    panel.style.background = cat.color;
+    const grid = el('div', 'word-grid', panel);
+    const heard = heardWords();
+    const cards = cat.words.map((w) => {
+      const c = el('button', 'word-card' + (heard.has(w.en) ? ' heard' : ''), grid);
+      img(w.img, '', c);
+      el('div', 'en', c, { textContent: w.en });
+      el('div', 'tr', c, { textContent: w.tr });
+      tap(c, () => {
+        c.classList.remove('say'); void c.offsetWidth; c.classList.add('say');
+        S.sfx.pop();
+        S.speak([[w.en, 'en-US'], [w.tr, 'tr-TR']]);
+        cat2.pose('point'); cat2.hop();
+        if (!heard.has(w.en)) {
+          heard.add(w.en);
+          c.classList.add('heard');
+          localStorage.setItem('dupduru.wordsHeard', JSON.stringify([...heard]));
+          checkDone();
+        }
+      });
+      return c;
+    });
+    function checkDone() {
+      const done = doneCats();
+      if (done.includes(cat.id) || !cat.words.every((w) => heard.has(w.en))) return;
+      done.push(cat.id);
+      localStorage.setItem('dupduru.wordsDone', JSON.stringify(done));
+      later(() => {
+        cat2.pose('party'); cat2.hop();
+        confetti(); S.sfx.win();
+        for (let i = 0; i < WORD_PRIZE; i++) later(() => addStar(cat2.el), i * 250);
+        S.speak([[`Harika! ${cat.tr} bölümünü bitirdin!`, 'tr-TR'], ['Great job!', 'en-US']]);
+      }, 1800);
+    }
+    relayout = () => {
+      const { w, h } = layoutGrid(grid, cards, 0.86, 1.6 * U, 36 * U);
+      cards.forEach((c) => {
+        c.style.fontSize = (w * 0.15) + 'px';
+        size(c.firstChild, w * 0.8, h * 0.58);
+        // Uzun kelimeler kartın dışına taşmasın
+        const en = c.querySelector('.en'), tr = c.querySelector('.tr');
+        [en, tr].forEach((t) => { t.style.transform = ''; const k = (w * 0.92) / t.scrollWidth; if (k < 1) t.style.transform = `scale(${k})`; });
+      });
+    };
+    later(() => S.speak([[cat.tr + '!', 'tr-TR'], [cat.en + '!', 'en-US'], ['Bir resme dokun, adını söyleyeyim.', 'tr-TR']]), 400);
+  }
+
   function album(opts) {
     opts = opts || {};
     let page = opts.page || 0;
